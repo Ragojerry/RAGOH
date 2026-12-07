@@ -56,7 +56,7 @@ services:
   # Walking routes on the FCT road network. Waits quietly until the routing-data workflow
   # has delivered data; the API falls back to straight-line estimates meanwhile.
   osrm:
-    image: osrm/osrm-backend:v5.27.1
+    image: ghcr.io/project-osrm/osrm-backend:v5.27.1
     restart: unless-stopped
     command:
       - sh
