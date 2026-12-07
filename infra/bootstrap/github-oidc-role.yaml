@@ -11,6 +11,14 @@ Parameters:
   GitHubRepo:
     Type: String
     Default: RAGOH
+  GitHubOwnerId:
+    Type: String
+    Default: "142389447"
+    Description: Numeric GitHub ID of the repo owner. GitHub includes it in the OIDC "sub" claim.
+  GitHubRepoId:
+    Type: String
+    Default: "1473559633"
+    Description: Numeric GitHub ID of the repo. GitHub includes it in the OIDC "sub" claim.
   CreateOIDCProvider:
     Type: String
     Default: "true"
@@ -61,12 +69,14 @@ Resources:
               StringEquals:
                 token.actions.githubusercontent.com:aud: sts.amazonaws.com
               StringLike:
-                # Only this repo: main branch, version tags, PRs (for terraform plan) and the production environment.
+                # Only this repo: main branch, version tags, PRs (for terraform plan) and deploy environments.
+                # GitHub's "sub" claim pins owner and repo by numeric ID ("repo:Owner@ID/Repo@ID:..."),
+                # so a deleted-and-recreated repo with the same name cannot assume this role.
                 token.actions.githubusercontent.com:sub:
-                  - !Sub "repo:${GitHubOrg}/${GitHubRepo}:ref:refs/heads/main"
-                  - !Sub "repo:${GitHubOrg}/${GitHubRepo}:ref:refs/tags/v*"
-                  - !Sub "repo:${GitHubOrg}/${GitHubRepo}:pull_request"
-                  - !Sub "repo:${GitHubOrg}/${GitHubRepo}:environment:*"
+                  - !Sub "repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/heads/main"
+                  - !Sub "repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:ref:refs/tags/v*"
+                  - !Sub "repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:pull_request"
+                  - !Sub "repo:${GitHubOrg}@${GitHubOwnerId}/${GitHubRepo}@${GitHubRepoId}:environment:*"
       ManagedPolicyArns:
         - arn:aws:iam::aws:policy/PowerUserAccess
       Policies:
