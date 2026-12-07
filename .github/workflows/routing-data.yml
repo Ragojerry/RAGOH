@@ -40,7 +40,7 @@ jobs:
           ls -lh data/fct.osm.pbf
       - name: Build OSRM foot network (MLD)
         run: |
-          IMG=osrm/osrm-backend:v5.27.1
+          IMG=ghcr.io/project-osrm/osrm-backend:v5.27.1
           docker run --rm -v "$PWD/data:/data" $IMG osrm-extract -p /opt/foot.lua /data/fct.osm.pbf
           docker run --rm -v "$PWD/data:/data" $IMG osrm-partition /data/fct.osrm
           docker run --rm -v "$PWD/data:/data" $IMG osrm-customize /data/fct.osrm
@@ -48,7 +48,7 @@ jobs:
           du -sh data
       - name: Smoke-test a route inside Abuja
         run: |
-          docker run -d --name osrm -p 5000:5000 -v "$PWD/data:/data" osrm/osrm-backend:v5.27.1 osrm-routed --algorithm mld /data/fct.osrm
+          docker run -d --name osrm -p 5000:5000 -v "$PWD/data:/data" ghcr.io/project-osrm/osrm-backend:v5.27.1 osrm-routed --algorithm mld /data/fct.osrm
           sleep 5
           curl -fsS "http://localhost:5000/route/v1/foot/7.4891,9.0331;7.4797,9.0612?overview=false" | tee route.json
           grep -q '"code":"Ok"' route.json

@@ -71,6 +71,13 @@ jobs:
           push: false
           cache-from: type=gha
           cache-to: type=gha,mode=max
+      - name: Third-party images used on the server exist
+        run: |
+          set -e
+          for img in $(grep -hoE '^\s*image:\s*[^$ #]+' deploy/staging/docker-compose.yml | awk '{print $2}'); do
+            echo "checking $img"
+            docker manifest inspect "$img" > /dev/null || { echo "::error::Image not found: $img"; exit 1; }
+          done
 
   terraform:
     name: Terraform (format & validate)
