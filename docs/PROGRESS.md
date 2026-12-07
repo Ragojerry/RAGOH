@@ -3,7 +3,7 @@
 | Phase | Status |
 |---|---|
 | Section 0 — Architecture & plan | Done (approved 26 Nov 2026) |
-| 1 — Foundation + AWS staging deploy | Merged; first deploy blocked on OIDC trust policy (fix in PR) |
+| 1 — Foundation + AWS staging deploy | Deployed to staging 7 Dec 2026 (after fixes #12–#14) |
 | 2 — Mobile core (offline) | Merged (PR #3) |
 | 3 — Tracking + stops | Merged (PR #4) |
 | 4 — Routing | Merged (PR #5) |
@@ -13,10 +13,13 @@
 | 7b — Integrations (DHIS2, Elasticsearch, DIGIT HCM) | Merged (PR #10) |
 | 8 — Hardening | Merged (PR #9) |
 
-## First deploy — OIDC fix
+## First deploy (7 Dec 2026)
 
-- First deploy (run 47784829529) failed at "Configure AWS credentials". Cause: GitHub's OIDC `sub` claim for this repo is `repo:Ragojerry@142389447/RAGOH@1473559633:...` (owner and repo IDs included); the role trusted only `repo:Ragojerry/RAGOH:...`.
-- Fix: bootstrap template now pins the ID form (`GitHubOwnerId`, `GitHubRepoId` parameters). The live role's trust policy is updated by the owner in CloudShell.
+Staging: https://51-21-118-177.sslip.io. Fixes needed on the way:
+- #12 — OIDC: GitHub's `sub` claim for this repo is `repo:Ragojerry@142389447/RAGOH@1473559633:...` (owner and repo IDs). The bootstrap template pins that form (`GitHubOwnerId`, `GitHubRepoId`); the live role was updated by the owner in CloudShell.
+- #13 — the deploy role could not tag the server's instance profile (`default_tags`). Added tag/untag/list-tags for `ragoh-` instance profiles and policies; live inline policy updated in CloudShell.
+- #14 — `osrm/osrm-backend:v5.27.1` does not exist on Docker Hub; switched to `ghcr.io/project-osrm/osrm-backend:v5.27.1`. CI now checks every server image exists.
+- Map tiles: dashboard showed OSM "Access blocked" tiles because Caddy sent `Referrer-Policy: no-referrer` and OSM blocks tile requests without a Referer. Changed to `strict-origin-when-cross-origin`. The self-hosted FCT basemap (Routing data workflow) replaces OSM tiles once built.
 
 ## Phase 7b — what's built
 - Connector framework: scheduled runner (cron every 5 min, per-connector `every_min`), per-campaign state and cursors with a 5-minute look-back, savepoint per connector, partial-failure progress, admin API (status, run now, DHIS2 preview).
