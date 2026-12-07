@@ -12,6 +12,13 @@
 | 7 — Supervisor web dashboard | Merged (PR #8) |
 | 7b — Integrations (DHIS2, Elasticsearch, DIGIT HCM) | Merged (PR #10) |
 | 8 — Hardening | Merged (PR #9) |
+| 7c — Admin screens (users, teams, projects, forms, areas & points) | **In review** (PR) |
+
+## Phase 7c — what's built
+- Dashboard **Admin** section (admins and managers): Projects (details + settings editor over every campaign tunable, storing only changes from defaults), Users (create with a one-time readable password, straight into a team; edit; reset password; disable), Teams (create, rename, move, members), Forms (check-before-publish with a question preview, version history, download, switch off), Areas & points (area tree, GeoJSON boundary import with dry run, add area, visit-point upload with check, map + table).
+- API additions: `UserOut.area_ids/team_ids`, `team_id` on user create, managers may reset passwords of field staff in their areas, admins cannot disable themselves, `PATCH /teams/{id}`, `PATCH /campaigns/{id}`, `GET /campaigns/config/defaults`, `GET /forms/all`, `POST /forms/check`, `GET /forms/versions/{id}`, `PATCH /forms/{id}`, `dry_run` on area import.
+- Security: a manager can add only staff they can already see, or staff not yet placed anywhere, to a team (before, any user in the organisation — which would have exposed another area's tracking data).
+- Not done: changing a user's role (create a new account instead); deleting teams/projects (deactivate instead); showing which form version each phone has.
 
 ## First deploy (7 Dec 2026)
 

@@ -126,6 +126,28 @@ export async function put<T>(path: string, body: unknown): Promise<T> {
   return (r.status === 204 ? undefined : await r.json()) as T;
 }
 
+export async function patch<T>(path: string, body: unknown): Promise<T> {
+  const r = await raw(path, { method: "PATCH", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+  return (r.status === 204 ? undefined : await r.json()) as T;
+}
+
+export async function del(path: string): Promise<void> {
+  await raw(path, { method: "DELETE" });
+}
+
+/** Upload a file as multipart form data, with extra form fields. */
+export async function upload<T>(path: string, file: File, fields: Record<string, string> = {}): Promise<T> {
+  const form = new FormData();
+  for (const [k, v] of Object.entries(fields)) form.set(k, v);
+  form.set("file", file);
+  return (await raw(path, { method: "POST", body: form })).json() as Promise<T>;
+}
+
+/** Turn any thrown value into a message for the screen. */
+export function errorMessage(e: unknown): string {
+  return e instanceof ApiError || e instanceof Error ? e.message : String(e);
+}
+
 /** Download a file (export) with the auth header, then hand it to the browser. */
 export async function download(path: string, params: Record<string, string | null | undefined>): Promise<void> {
   const r = await raw(withQuery(path, params));

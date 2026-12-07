@@ -1,7 +1,7 @@
 import json
 import uuid
 
-from fastapi import APIRouter, HTTPException, UploadFile, status
+from fastapi import APIRouter, Form, HTTPException, UploadFile, status
 from sqlalchemy import select
 
 from app.core.deps import DB, AdminUser, CurrentUser
@@ -59,9 +59,12 @@ def create_area(body: AdminAreaCreate, db: DB, admin: AdminUser) -> AdminArea:
 
 
 @router.post("/import", response_model=ImportReport)
-async def import_areas(file: UploadFile, db: DB, admin: AdminUser) -> ImportReport:
+async def import_areas(
+    file: UploadFile, db: DB, admin: AdminUser, dry_run: bool = Form(False)
+) -> ImportReport:
     """GeoJSON FeatureCollection; each feature's properties need `code`, `name`, `level`
-    and optionally `parent_code`. Parents may appear anywhere in the file."""
+    and optionally `parent_code`. Parents may appear anywhere in the file.
+    With dry_run=true nothing is saved; you get the report only."""
     try:
         data = json.loads(await file.read())
         features = data["features"]
@@ -99,6 +102,9 @@ async def import_areas(file: UploadFile, db: DB, admin: AdminUser) -> ImportRepo
         except (KeyError, ValueError, TypeError) as exc:
             report.errors.append({"feature": idx, "code": props.get("code"), "error": str(exc)})
 
+    if dry_run:
+        db.rollback()
+        return report
     audit(db, "admin_area_import", actor_id=admin.id, details=report.model_dump(exclude={"errors"}))
     db.commit()
     return report

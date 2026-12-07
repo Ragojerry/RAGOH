@@ -34,6 +34,9 @@ class UserOut(ORM):
     status: UserStatus
     language: str
     last_login_at: datetime | None
+    # Filled by the users API (admin screens); empty elsewhere.
+    area_ids: list[uuid.UUID] = []
+    team_ids: list[uuid.UUID] = []
 
 
 class TokenOut(BaseModel):
@@ -54,6 +57,8 @@ class UserCreate(BaseModel):
     email: EmailStr | None = None
     language: str = "en"
     area_ids: list[uuid.UUID] = []
+    # Optional: add the new user to this team straight away (collector or supervisor).
+    team_id: uuid.UUID | None = None
 
 
 class UserUpdate(BaseModel):
@@ -107,6 +112,17 @@ class CampaignCreate(BaseModel):
     config: dict[str, Any] = {}
 
 
+class CampaignUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    type: str | None = None
+    start_date: date | None = None
+    end_date: date | None = None
+    work_start_time: time | None = None
+    work_end_time: time | None = None
+    timezone: str | None = None
+    is_active: bool | None = None
+
+
 class CampaignOut(ORM):
     id: uuid.UUID
     name: str
@@ -130,6 +146,11 @@ class TeamCreate(BaseModel):
     campaign_id: uuid.UUID
     name: str = Field(min_length=1, max_length=200)
     admin_area_id: uuid.UUID
+
+
+class TeamUpdate(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=200)
+    admin_area_id: uuid.UUID | None = None
 
 
 class TeamMemberIn(BaseModel):
@@ -195,6 +216,37 @@ class FormVersionOut(BaseModel):
     kind: str
     version: str
     published_at: datetime
+    schema_: dict[str, Any] | None = Field(default=None, alias="schema")
+
+    model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
+
+
+class FormOut(BaseModel):
+    """A form with all its versions, newest first (admin screens)."""
+
+    form_id: uuid.UUID
+    campaign_id: uuid.UUID
+    id_string: str
+    name: str
+    kind: str
+    is_active: bool
+    versions: list[FormVersionOut]
+
+
+class FormUpdate(BaseModel):
+    is_active: bool
+
+
+class FormCheckOut(BaseModel):
+    """Result of checking an XLSForm without publishing it."""
+
+    ok: bool
+    error: str | None = None
+    id_string: str | None = None
+    version: str | None = None
+    title: str | None = None
+    exists: bool = False
+    version_exists: bool = False
     schema_: dict[str, Any] | None = Field(default=None, alias="schema")
 
     model_config = ConfigDict(populate_by_name=True, serialize_by_alias=True)
