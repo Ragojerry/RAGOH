@@ -4,10 +4,10 @@ from typing import Any
 from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
-from app.core.defaults import merged_config
+from app.core.defaults import DEFAULT_CAMPAIGN_CONFIG, merged_config
 from app.core.deps import DB, AdminUser, CurrentUser, ManagerOrAdmin
 from app.db.models import Campaign, Organisation, Role
-from app.schemas import CampaignConfigOut, CampaignCreate, CampaignOut
+from app.schemas import CampaignConfigOut, CampaignCreate, CampaignOut, CampaignUpdate
 from app.services.audit import audit
 
 router = APIRouter(prefix="/campaigns", tags=["campaigns"])
@@ -36,10 +36,43 @@ def create_campaign(body: CampaignCreate, db: DB, admin: AdminUser) -> Campaign:
     return campaign
 
 
+@router.get("/config/defaults")
+def config_defaults(user: ManagerOrAdmin) -> dict[str, Any]:
+    """Built-in settings every campaign starts from (its config only stores changes)."""
+    out = dict(DEFAULT_CAMPAIGN_CONFIG)
+    if user.role != Role.admin:
+        out.pop("integrations", None)
+    return out
+
+
 def _get(db: DB, campaign_id: uuid.UUID, org_id: uuid.UUID) -> Campaign:
     c = db.get(Campaign, campaign_id)
     if c is None or c.organisation_id != org_id:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "Campaign not found")
+    return c
+
+
+@router.patch("/{campaign_id}", response_model=CampaignOut)
+def update_campaign(
+    campaign_id: uuid.UUID, body: CampaignUpdate, db: DB, admin: AdminUser
+) -> Campaign:
+    c = _get(db, campaign_id, admin.organisation_id)
+    data = body.model_dump(exclude_unset=True)
+    if data.get("name") is None:
+        data.pop("name", None)
+    for key, value in data.items():
+        setattr(c, key, value)
+    if c.start_date and c.end_date and c.end_date < c.start_date:
+        raise HTTPException(422, "End date is before start date")
+    audit(
+        db,
+        "campaign_update",
+        actor_id=admin.id,
+        entity="campaign",
+        entity_id=c.id,
+        details={k: str(v) for k, v in data.items()},
+    )
+    db.commit()
     return c
 
 

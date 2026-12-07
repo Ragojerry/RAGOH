@@ -56,3 +56,42 @@ describe("ColumnChart", () => {
     expect(screen.getAllByRole("row")).toHaveLength(5);
   });
 });
+
+import { diffConfig, humanize } from "../src/pages/admin/Projects";
+import { areaTree, newPassword, type Area } from "../src/pages/admin/common";
+import { FormPreview } from "../src/pages/admin/Forms";
+
+describe("admin helpers", () => {
+  it("stores only settings that differ from the defaults", () => {
+    const defaults = { tracking: { moving_interval_s: 10, max_shift_hours: 12 }, flags: { R1: { enabled: true, tolerance_m: 20 } }, offline_days: 7 };
+    const edited = { tracking: { moving_interval_s: 15, max_shift_hours: 12 }, flags: { R1: { enabled: false, tolerance_m: 20 } }, offline_days: 7 };
+    expect(diffConfig(edited, defaults)).toEqual({ tracking: { moving_interval_s: 15 }, flags: { R1: { enabled: false } } });
+    expect(diffConfig(defaults, defaults)).toBeUndefined();
+  });
+  it("turns config keys into readable labels", () => {
+    expect(humanize("moving_interval_s")).toBe("Moving interval (s)");
+    expect(humanize("walking_speed_kmh")).toBe("Walking speed (km/h)");
+    expect(humanize("base_min_days")).toBe("Base min days");
+  });
+  it("orders areas as a tree, children under parents", () => {
+    const a = (id: string, parent: string | null, name: string, level: Area["level"]): Area => ({ id, parent_id: parent, name, level, code: id });
+    const tree = areaTree([a("w2", "l1", "Zeta ward", "ward"), a("l1", "s", "AMAC", "lga"), a("s", null, "FCT", "state"), a("w1", "l1", "Alpha ward", "ward")]);
+    expect(tree.map((t) => `${t.depth}:${t.area.name}`)).toEqual(["0:FCT", "1:AMAC", "2:Alpha ward", "2:Zeta ward"]);
+    // A parent outside the user's scope: the area becomes a root.
+    expect(areaTree([a("w1", "hidden", "Ward", "ward")])[0]?.depth).toBe(0);
+  });
+  it("makes readable passwords", () => {
+    const p = newPassword();
+    expect(p).toHaveLength(12);
+    expect(p).not.toMatch(/[0O1lI]/);
+  });
+  it("previews a form's questions with skip logic", () => {
+    render(<FormPreview schema={{ id_string: "s", version: "1", title: "S", fields: [
+      { type: "select_one", name: "consent", label: "Consent?", required: "yes", choices: [{ name: "yes", label: "Yes" }, { name: "no", label: "No" }] },
+      { type: "group", name: "hh", label: "Household", relevant: "${consent} = 'yes'", children: [{ type: "integer", name: "n", label: "People" }] },
+    ] }} />);
+    expect(screen.getByText("2 questions")).toBeTruthy();
+    expect(screen.getByText("Yes · No")).toBeTruthy();
+    expect(screen.getByText("${consent} = 'yes'")).toBeTruthy();
+  });
+});

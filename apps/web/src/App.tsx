@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { currentUser, logout, onAuthChange, type User } from "./lib/api";
+import { AdminPage } from "./pages/admin/Admin";
 import { AuditPage } from "./pages/Audit";
 import { CoveragePage } from "./pages/Coverage";
 import { DevicesPage } from "./pages/Devices";
@@ -38,6 +39,9 @@ export function App() {
           {user.role !== "supervisor" && (
             <NavLink to="/audit" className={({ isActive }) => (isActive ? "active" : "")}>Audit log</NavLink>
           )}
+          {(user.role === "admin" || user.role === "manager") && (
+            <NavLink to="/admin" className={({ isActive }) => (isActive ? "active" : "")}>Admin</NavLink>
+          )}
           {user.role === "admin" && (
             <NavLink to="/integrations" className={({ isActive }) => (isActive ? "active" : "")}>Integrations</NavLink>
           )}
@@ -58,6 +62,7 @@ export function App() {
         <Route path="/audit" element={<AuditPage />} />
         <Route path="/privacy" element={<PrivacyPage />} />
         <Route path="/integrations" element={<IntegrationsPage />} />
+        <Route path="/admin/*" element={<AdminPage />} />
         <Route path="*" element={<Navigate to="/live" replace />} />
       </Routes>
     </BrowserRouter>

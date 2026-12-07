@@ -5,10 +5,19 @@ from fastapi import APIRouter, HTTPException, status
 from sqlalchemy import select
 
 from app.core.deps import DB, ManagerOrAdmin, StaffUser
-from app.db.models import AdminArea, Campaign, Role, Team, TeamMember, TeamRole, User
-from app.schemas import TeamCreate, TeamMemberIn, TeamMemberOut, TeamOut
+from app.db.models import (
+    AdminArea,
+    Campaign,
+    Role,
+    Team,
+    TeamMember,
+    TeamRole,
+    User,
+    UserAreaAccess,
+)
+from app.schemas import TeamCreate, TeamMemberIn, TeamMemberOut, TeamOut, TeamUpdate
 from app.services.audit import audit
-from app.services.scope import area_filter, can_see_area
+from app.services.scope import area_filter, can_see_area, visible_user_ids_condition
 
 router = APIRouter(prefix="/teams", tags=["teams"])
 
@@ -67,6 +76,40 @@ def get_team(team_id: uuid.UUID, db: DB, actor: StaffUser) -> TeamOut:
     return _team_out(db, _visible_team(db, actor, team_id))
 
 
+@router.patch("/{team_id}", response_model=TeamOut)
+def update_team(team_id: uuid.UUID, body: TeamUpdate, db: DB, actor: ManagerOrAdmin) -> TeamOut:
+    team = _visible_team(db, actor, team_id)
+    changed = []
+    if body.name is not None:
+        team.name = body.name
+        changed.append("name")
+    if body.admin_area_id is not None:
+        area = db.get(AdminArea, body.admin_area_id)
+        if area is None or not can_see_area(db, actor, area):
+            raise HTTPException(status.HTTP_404_NOT_FOUND, "Area not found")
+        team.admin_area_id = area.id
+        changed.append("admin_area_id")
+    audit(
+        db,
+        "team_update",
+        actor_id=actor.id,
+        entity="team",
+        entity_id=team.id,
+        details={"fields": changed},
+    )
+    db.commit()
+    return _team_out(db, team)
+
+
+def _unassigned(db: DB, user_id: uuid.UUID) -> bool:
+    """A user in no team and with no area access yet (e.g. just created)."""
+    in_team = db.scalar(
+        select(TeamMember.id).where(TeamMember.user_id == user_id, TeamMember.active_to.is_(None))
+    )
+    has_area = db.scalar(select(UserAreaAccess.user_id).where(UserAreaAccess.user_id == user_id))
+    return in_team is None and has_area is None
+
+
 @router.post(
     "/{team_id}/members", response_model=TeamMemberOut, status_code=status.HTTP_201_CREATED
 )
@@ -74,6 +117,13 @@ def add_member(team_id: uuid.UUID, body: TeamMemberIn, db: DB, actor: ManagerOrA
     team = _visible_team(db, actor, team_id)
     user = db.get(User, body.user_id)
     if user is None or user.organisation_id != actor.organisation_id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
+    # Managers may add staff they can already see, or staff not placed anywhere yet; adding
+    # someone from another area would otherwise give the manager their tracking data.
+    visible = db.scalar(
+        select(User.id).where(User.id == user.id, visible_user_ids_condition(db, actor))
+    )
+    if visible is None and not _unassigned(db, user.id):
         raise HTTPException(status.HTTP_404_NOT_FOUND, "User not found")
     expected = Role.supervisor if body.role_in_team == TeamRole.supervisor else Role.collector
     if user.role != expected:
