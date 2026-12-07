@@ -21,6 +21,8 @@ The run summary (GitHub → Actions → the Deploy run) shows the staging URL. Y
 
 The first run creates everything, so it takes longer (~10–15 minutes): the server boots, installs Docker, registers with Systems Manager, and Caddy obtains an HTTPS certificate.
 
+**If "Configure AWS credentials" fails with "Not authorized to perform sts:AssumeRoleWithWebIdentity":** GitHub's OIDC `sub` claim for this repo includes the numeric owner and repo IDs (`repo:Ragojerry@142389447/RAGOH@1473559633:...`). The role's trust policy (`infra/bootstrap/github-oidc-role.yaml`) must use that exact form; if the repo is ever moved or recreated, update `GitHubOwnerId` / `GitHubRepoId` and update the bootstrap stack.
+
 ## Road routing and offline map (one-time, after the first deploy)
 
 1. GitHub → **Actions** → **Routing data** → **Run workflow** (on `main`). It takes ~15–25 minutes and builds the FCT walking network and offline map from OpenStreetMap.

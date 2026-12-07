@@ -3,15 +3,20 @@
 | Phase | Status |
 |---|---|
 | Section 0 — Architecture & plan | Done (approved 26 Nov 2026) |
-| 1 — Foundation + AWS staging deploy | In review (PR #2) |
-| 2 — Mobile core (offline) | In review (PR #3) |
-| 3 — Tracking + stops | In review (PR #4) |
-| 4 — Routing | In review (PR #5) |
-| 5 — Flags + follow-up | In review (PR #6) |
-| 6 — Supervisor mobile mode | In review (PR #7) |
-| 7 — Supervisor web dashboard | In review (PR #8) |
-| 7b — Integrations (DHIS2, Elasticsearch, DIGIT HCM) | **In review** (PR) |
-| 8 — Hardening | In review (PR #9) |
+| 1 — Foundation + AWS staging deploy | Merged; first deploy blocked on OIDC trust policy (fix in PR) |
+| 2 — Mobile core (offline) | Merged (PR #3) |
+| 3 — Tracking + stops | Merged (PR #4) |
+| 4 — Routing | Merged (PR #5) |
+| 5 — Flags + follow-up | Merged (PR #6) |
+| 6 — Supervisor mobile mode | Merged (PR #7) |
+| 7 — Supervisor web dashboard | Merged (PR #8) |
+| 7b — Integrations (DHIS2, Elasticsearch, DIGIT HCM) | Merged (PR #10) |
+| 8 — Hardening | Merged (PR #9) |
+
+## First deploy — OIDC fix
+
+- First deploy (run 47784829529) failed at "Configure AWS credentials". Cause: GitHub's OIDC `sub` claim for this repo is `repo:Ragojerry@142389447/RAGOH@1473559633:...` (owner and repo IDs included); the role trusted only `repo:Ragojerry/RAGOH:...`.
+- Fix: bootstrap template now pins the ID form (`GitHubOwnerId`, `GitHubRepoId` parameters). The live role's trust policy is updated by the owner in CloudShell.
 
 ## Phase 7b — what's built
 - Connector framework: scheduled runner (cron every 5 min, per-connector `every_min`), per-campaign state and cursors with a 5-minute look-back, savepoint per connector, partial-failure progress, admin API (status, run now, DHIS2 preview).
