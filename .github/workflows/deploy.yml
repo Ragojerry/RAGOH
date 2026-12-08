@@ -107,8 +107,9 @@ jobs:
           COMMANDS=$(jq -cn --arg b "$DEPLOY_BUCKET" --arg img "$IMAGE" --arg host "$HOST" \
             --arg region "$AWS_REGION" --arg bk "$BACKUP_BUCKET" --arg rb "$ROUTING_BUCKET" '{commands: [
               "for i in $(seq 1 60); do [ -f /opt/ragoh/.bootstrapped ] && break; sleep 5; done",
-              "aws s3 sync s3://\($b)/bundle/ /opt/ragoh/ --region \($region) --exclude 'web/*'",
-              "aws s3 sync s3://\($b)/bundle/web/ /opt/ragoh/web/ --region \($region) --delete",
+              "aws s3 sync s3://\($b)/bundle/ /opt/ragoh/ --region \($region) --exclude 'web/*' --exact-timestamps",
+              "aws s3 sync s3://\($b)/bundle/web/ /opt/ragoh/web/ --region \($region) --delete --exact-timestamps",
+              "aws s3 cp s3://\($b)/bundle/web/index.html /opt/ragoh/web/index.html --region \($region)",
               "chmod +x /opt/ragoh/deploy.sh",
               "/opt/ragoh/deploy.sh \($img) \($host) \($region) \($bk) \($rb)"
             ]}')
@@ -138,6 +139,11 @@ jobs:
               curl -fsS "$URL/version"; echo
               echo "### Staging deployed :rocket:" >> "$GITHUB_STEP_SUMMARY"
               curl -fsS "$URL/" | grep -q '<div id="root">' || { echo "::error::Dashboard not served at $URL/"; exit 1; }
+              # The page the server sends must be this build's, and its script must load.
+              SERVED=$(curl -fsS "$URL/" | grep -oE 'assets/index-[^"]+\.js' | head -1)
+              BUILT=$(grep -oE 'assets/index-[^"]+\.js' deploy/staging/web/index.html | head -1)
+              [ "$SERVED" = "$BUILT" ] || { echo "::error::Server sends $SERVED but this build is $BUILT"; exit 1; }
+              curl -fsS -o /dev/null "$URL/$SERVED" || { echo "::error::$URL/$SERVED does not load"; exit 1; }
               echo "Dashboard: $URL  ·  API docs: $URL/docs" >> "$GITHUB_STEP_SUMMARY"
               exit 0
             fi
