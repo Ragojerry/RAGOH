@@ -1,6 +1,11 @@
 # RAGOH mobile app
 
 ## Get the APK
+**Quickest:** open this link on the phone — it always gives the latest test build from `main`, no GitHub sign-in or unzipping:
+https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
+Tap the downloaded file and allow "Install unknown apps" when asked. (The link is public because the repository is public; the app is useless without a RAGOH account.)
+
+**From a specific build** (e.g. a pull request):
 1. GitHub → **Actions** → **Mobile** workflow → open the latest successful run (on `main`, or on a pull request).
 2. Scroll to **Artifacts** → download **ragoh-android-apk** (a zip) → unzip → `ragoh-xxxxxxx.apk`.
 3. Send it to the phone (WhatsApp, Google Drive, USB). On the phone, open it and allow "Install unknown apps" when asked.
