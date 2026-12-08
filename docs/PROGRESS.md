@@ -12,9 +12,18 @@
 | 7 — Supervisor web dashboard | Merged (PR #8) |
 | 7b — Integrations (DHIS2, Elasticsearch, DIGIT HCM) | Merged (PR #10) |
 | 8 — Hardening | Merged (PR #9) |
-| 7c — Admin screens (users, teams, projects, forms, areas & points) | **In review** (PR) |
+| 7c — Admin screens (users, teams, projects, forms, areas & points) | Merged (PR #16) |
+| 7d — Point assignment and collector work areas | **In review** (PR) |
 - After #16 the server kept the old dashboard `index.html`: it was the same size as the new one, so the server-side `aws s3 sync` skipped it, while the old script it pointed to was deleted. Deploy now syncs with `--exact-timestamps`, always copies `index.html`, and the smoke test checks the served page is this build and its script loads.
 - Test APK direct link: Mobile workflow builds from `main` replace the `android-test` pre-release; https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
+
+## Phase 7d — what's built
+- **Work areas**: one or more polygons per collector, optionally for a date range. Drawn on the dashboard, drawn by a supervisor on the phone, or uploaded (zipped shapefile in any projection, GeoJSON, KML/KMZ) with a check first. ADR 011.
+- **Alerts**: the collector's phone notifies on entering and on leaving their area (and every 10 min while outside), offline; supervisors are told when a collector has been outside for 15 min on shift. Home screen shows Inside/Outside; the points map shows the area.
+- **Assigning points**: dashboard **Assignments** page — pick points by clicking or a lasso, all free points, or every point in an area; assign, take from others (only unstarted points), or take back. Supervisors can do the same on the phone (Collector → Give points / Draw work area).
+- Flag R11 uses the collector's own work area when there is one.
+- API: `/work-areas` (list, create, rename, remove, assign points inside, import), `/assignments/overview`, `/assignments/bulk`, `/assignments/unassign`. Migration 0009.
+- Tests: backend 8 new, mobile 5 new, web 1 new.
 
 ## Phase 7c — what's built
 - Dashboard **Admin** section (admins and managers): Projects (details + settings editor over every campaign tunable, storing only changes from defaults), Users (create with a one-time readable password, straight into a team; edit; reset password; disable), Teams (create, rename, move, members), Forms (check-before-publish with a question preview, version history, download, switch off), Areas & points (area tree, GeoJSON boundary import with dry run, add area, visit-point upload with check, map + table).

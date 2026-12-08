@@ -25,7 +25,8 @@ Short and practical. Keep it on your phone or print it.
 ### Plan your route
 1. **My points** shows today's points on the map and as a list.
 2. Tap **Plan my route** for the shortest walking order. Numbers on the map show the order.
-3. Tap a point → **Walking route** for directions to it, or **Open in Maps**.
+3. If you have a **work area**, it is drawn on the map and Home shows whether you are inside. Your phone tells you when you enter it and when you leave it — if you leave by mistake, go back; if you were sent elsewhere, tell your supervisor.
+4. Tap a point → **Walking route** for directions to it, or **Open in Maps**.
 
 ### At each point
 1. Tap the point → **Start: <survey name>** (or choose **Not found**, **Refused** or **Skip for now** if you can't do it — always give the reason).

@@ -258,3 +258,67 @@ export function ago(iso: string | null): string {
   const h = Math.floor(mins / 60);
   return h < 24 ? `${h} h ${mins % 60} min ago` : new Date(iso).toLocaleDateString();
 }
+
+// --- Work areas and point assignment (supervisor) -------------------------------------
+async function campaignId(): Promise<string | null> {
+  const { getDb } = await import("./db");
+  const row = await (await getDb()).getFirstAsync<{ id: string }>("SELECT id FROM campaigns LIMIT 1");
+  return row?.id ?? null;
+}
+
+export interface PointRow {
+  id: string;
+  external_id: string;
+  name: string;
+  lat: number;
+  lon: number;
+  /** collector who holds it now (null = nobody) */
+  holder: string | null;
+  status: string | null;
+}
+
+/** All points in the supervisor's area with who holds each (needs a connection). */
+export async function teamPoints(): Promise<PointRow[]> {
+  const cid = await campaignId();
+  if (!cid) throw new Error("Sync first.");
+  const [pts, ov] = await Promise.all([
+    api<{ items: { id: string; external_id: string; name: string; lat: number; lon: number }[] }>(
+      `/api/v1/visit-points?campaign_id=${cid}&limit=5000`, { timeoutMs: 30_000 },
+    ),
+    api<{ visit_point_id: string; collector_id: string; status: string }[]>(`/api/v1/assignments/overview?campaign_id=${cid}`, { timeoutMs: 30_000 }),
+  ]);
+  const by = new Map(ov.map((o) => [o.visit_point_id, o]));
+  return pts.items.map((p) => ({ ...p, holder: by.get(p.id)?.collector_id ?? null, status: by.get(p.id)?.status ?? null }));
+}
+
+export interface AssignResult {
+  created: number;
+  moved: number;
+  already: number;
+  skipped: { point: string; reason: string }[];
+}
+
+export function assignPoints(collectorId: string, pointIds: string[], moveFromOthers: boolean): Promise<AssignResult> {
+  return api("/api/v1/assignments/bulk", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ collector_id: collectorId, visit_point_ids: pointIds, move_from_others: moveFromOthers }),
+    timeoutMs: 30_000,
+  });
+}
+
+/** Save a work area drawn on the phone. `ring` is [lon, lat][] (closed automatically). */
+export function saveWorkArea(
+  collectorId: string, name: string, ring: [number, number][], replaceExisting: boolean, assignInside: boolean,
+): Promise<{ area: { id: string; points_inside: number }; assigned: AssignResult | null }> {
+  const closed = [...ring, ring[0]!];
+  return api("/api/v1/work-areas", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      collector_id: collectorId, name, source: "phone", replace_existing: replaceExisting, assign_points: assignInside,
+      geometry: { type: "Polygon", coordinates: [closed] },
+    }),
+    timeoutMs: 30_000,
+  });
+}

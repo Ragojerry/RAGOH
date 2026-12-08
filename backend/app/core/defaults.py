@@ -170,6 +170,14 @@ DEFAULT_CAMPAIGN_CONFIG: dict[str, Any] = {
         "shift_start_by": "09:00",  # notify if a collector with work today hasn't started
         "quiet_after": "20:00",  # don't send alerts after this local time
     },
+    # Collector work areas (Phase 7d)
+    "work_area": {
+        "alert_on_enter": True,  # phone: "You are now in your work area"
+        "alert_on_leave": True,  # phone: "You have left your work area"
+        "leave_repeat_min": 10,  # phone repeats the leave alert this often while outside
+        "edge_tolerance_m": 30,  # GPS wobble allowed at the boundary before counting as out
+        "supervisor_after_min": 15,  # tell the supervisor after this long outside (0 = never)
+    },
 }
 
 

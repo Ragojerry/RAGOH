@@ -48,6 +48,8 @@ function Gate() {
       <Stack.Screen name="team/flags" options={{ title: "Flags" }} />
       <Stack.Screen name="team/flag/[id]" options={{ title: "Flag" }} />
       <Stack.Screen name="team/reassign/[id]" options={{ title: "Move points" }} />
+      <Stack.Screen name="team/area/[id]" options={{ title: "Work area" }} />
+      <Stack.Screen name="team/assign/[id]" options={{ title: "Give points" }} />
       <Stack.Screen name="relay/send" options={{ title: "Hand data to supervisor" }} />
       <Stack.Screen name="relay/scan" options={{ title: "Receive data" }} />
       <Stack.Screen name="privacy" options={{ title: "Privacy" }} />

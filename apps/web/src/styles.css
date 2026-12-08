@@ -121,3 +121,4 @@ details.section summary { cursor: pointer; }
 .form-preview ol { margin: 4px 0; padding-left: 22px; display: flex; flex-direction: column; gap: 6px; }
 .form-preview li.group > div:first-child { color: var(--brand); }
 code { font-size: 12px; background: var(--grid); padding: 0 4px; border-radius: 4px; }
+button.small { padding: 3px 8px; font-size: 12px; }

@@ -10,7 +10,7 @@ You see only your own teams. Managers see their area; admins see everything.
 
 ## 1. Setting up your team (with the admin)
 1. The admin creates accounts and teams and uploads the visit points (CSV/Excel/GeoJSON with coordinates).
-2. Points are assigned to collectors. You can move unstarted points later (§4).
+2. Points are assigned to collectors — on the dashboard (**Assignments**) or on your phone (Collector → **Give points**). Give each collector a **work area** too (dashboard: draw or upload; phone: Collector → **Draw work area**): their phone then warns them when they leave it, and you are told if they stay outside for 15 minutes. You can move unstarted points later (§4).
 3. Give each collector the APK, their username and password, and **the collector guide**. Check on their phone, before the first day:
    - location is allowed **All the time**,
    - battery optimisation is **off** for RAGOH (and Auto-start is allowed on Tecno/Infinix/itel),

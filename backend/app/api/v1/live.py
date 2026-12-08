@@ -33,6 +33,7 @@ from app.db.models import (
     Flag,
     FlagStatus,
     Heartbeat,
+    Role,
     Severity,
     Shift,
     Team,
@@ -49,6 +50,7 @@ from app.services.push import deliver_pending, notify
 from app.services.scope import visible_team_ids
 from app.services.stops import haversine_m
 from app.services.tracking import DEFAULT_TZ, SessionFactory, day_bounds, user_campaign
+from app.services.work_areas import check_presence
 
 router = APIRouter(tags=["live"])
 
@@ -115,9 +117,11 @@ def heartbeat(body: HeartbeatIn, db: DB, user: CurrentUser) -> HeartbeatOut:
     )
     if device is not None:
         device.last_seen_at = now
-    db.commit()
     c = user_campaign(db, user.id)
     cfg = merged_config(c.config if c else None)
+    if body.lat is not None and body.lon is not None and user.role == Role.collector:
+        check_presence(db, user, body.lat, body.lon, body.shift_active, cfg, now)
+    db.commit()
     return HeartbeatOut(server_time=now, heartbeat_every_s=int(cfg["live"]["heartbeat_every_s"]))
 
 

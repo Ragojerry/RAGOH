@@ -414,6 +414,15 @@ class TeamMemberSyncOut(BaseModel):
     team_name: str
 
 
+class SyncWorkAreaOut(BaseModel):
+    id: uuid.UUID
+    collector_id: uuid.UUID
+    name: str
+    geometry: dict[str, Any]
+    valid_from: date | None
+    valid_to: date | None
+
+
 class SyncPullOut(BaseModel):
     server_time: datetime
     user: UserOut
@@ -425,6 +434,9 @@ class SyncPullOut(BaseModel):
     supervisors: list[SyncContactOut] = []
     team_members: list[TeamMemberSyncOut] = Field(
         default=[], description="Collectors this user supervises (supervisors only)"
+    )
+    work_areas: list[SyncWorkAreaOut] = Field(
+        default=[], description="Own work areas; supervisors also get their collectors'"
     )
 
 

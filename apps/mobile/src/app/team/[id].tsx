@@ -6,7 +6,9 @@ import { Button, Card, Chip, ErrorText, Input, Label, Muted, colors, styles } fr
 import { listForms, queueMessage } from "@/lib/repo";
 import { useSession } from "@/lib/session";
 import { STATUS_TEXT, ago, asOf, openFlags, roster, statusTone, teamLive, type Flag, type LiveCollector } from "@/lib/team";
-import type { FormInfo } from "@/lib/types";
+import { areasFor } from "@/lib/areaGeo";
+import type { FormInfo, WorkArea } from "@/lib/types";
+import { allWorkAreas } from "@/lib/workArea";
 
 export default function CollectorDetail() {
   const { id } = useLocalSearchParams<{ id: string }>();
@@ -18,6 +20,7 @@ export default function CollectorDetail() {
   const [flags, setFlags] = useState<Flag[]>([]);
   const [checklists, setChecklists] = useState<FormInfo[]>([]);
   const [text, setText] = useState("");
+  const [areas, setAreas] = useState<WorkArea[]>([]);
 
   const load = useCallback(async () => {
     const live = await teamLive();
@@ -28,6 +31,7 @@ export default function CollectorDetail() {
     const f = await openFlags(id);
     setFlags(f?.data ?? []);
     setChecklists(await listForms("supervision"));
+    setAreas(areasFor(await allWorkAreas(), id, new Date().toISOString().slice(0, 10)));
   }, [id]);
 
   useFocusEffect(useCallback(() => { load(); }, [load]));
@@ -80,6 +84,14 @@ export default function CollectorDetail() {
       </View>
       <Button title="Today's route (replay)" variant="secondary" onPress={() => router.push({ pathname: "/team/replay/[id]", params: { id } })} />
       <Button title="Move points to another collector" variant="secondary" onPress={() => router.push({ pathname: "/team/reassign/[id]", params: { id } })} />
+
+      <Card>
+        <Label>Work area</Label>
+        <Muted>{areas.length ? areas.map((a) => a.name).join(", ") : "No work area yet."}</Muted>
+        <Muted>Their phone alerts them when they enter or leave it; you are told if they stay outside.</Muted>
+        <Button title={areas.length ? "Redraw work area" : "Draw work area"} variant="secondary" onPress={() => router.push({ pathname: "/team/area/[id]", params: { id } })} />
+        <Button title="Give points" variant="secondary" onPress={() => router.push({ pathname: "/team/assign/[id]", params: { id } })} />
+      </Card>
 
       <Card>
         <Label>Spot check</Label>

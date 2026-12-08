@@ -92,6 +92,11 @@ Without push set up (below), the app still shows high-flag alerts as phone notif
 
 Neither phone needs network or pairing. The data is sealed with the collector's own key, so the supervisor's phone can't read or change it. It also stays on the collector's phone and is sent again at their own sync (counted once). GPS tracks are not included (too large) — they arrive with the collector's own sync. The collector's phone must have synced once since installing Phase 6 to get its key.
 
+## Work areas and giving points (Phase 7d)
+- **Collectors**: if a supervisor set a work area for you, Home shows **Work area: Inside/Outside**, and My points shows the area on the map. The phone notifies you when you enter the area and when you leave it (again every 10 minutes while you stay outside). It works without network once the area has synced. Your supervisor is told if you stay outside for 15 minutes during your shift.
+- **Supervisors**: Collector → **Draw work area** (tap the map at each corner, Undo/Clear, name it; optionally replace their current area and give them the free points inside) and **Give points** (pick free points, points with others, or search; moving someone else's points asks first, and started points never move).
+- Areas drawn or uploaded on the dashboard reach phones at the next sync.
+
 ## Push notifications setup (one-time, optional)
 Push needs a free Firebase project and a free Expo account. Until this is done, the APK works without push.
 1. **Firebase**: console.firebase.google.com → Add project "ragoh" → Add app → Android, package name `ng.ragoh.app` → download `google-services.json`.

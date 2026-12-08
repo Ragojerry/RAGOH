@@ -21,6 +21,7 @@ from app.api.v1 import (
     teams,
     users,
     visit_points,
+    work_areas,
 )
 from app.core.config import get_settings
 from app.core.logging import scrub_event, setup_logging
@@ -75,6 +76,7 @@ for module in (
     devices,
     audit_logs,
     integrations,
+    work_areas,
 ):
     api.include_router(module.router)
 app.include_router(api)
