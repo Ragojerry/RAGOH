@@ -14,6 +14,7 @@
 | 8 — Hardening | Merged (PR #9) |
 | 7c — Admin screens (users, teams, projects, forms, areas & points) | **In review** (PR) |
 - After #16 the server kept the old dashboard `index.html`: it was the same size as the new one, so the server-side `aws s3 sync` skipped it, while the old script it pointed to was deleted. Deploy now syncs with `--exact-timestamps`, always copies `index.html`, and the smoke test checks the served page is this build and its script loads.
+- Test APK direct link: Mobile workflow builds from `main` replace the `android-test` pre-release; https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
 
 ## Phase 7c — what's built
 - Dashboard **Admin** section (admins and managers): Projects (details + settings editor over every campaign tunable, storing only changes from defaults), Users (create with a one-time readable password, straight into a team; edit; reset password; disable), Teams (create, rename, move, members), Forms (check-before-publish with a question preview, version history, download, switch off), Areas & points (area tree, GeoJSON boundary import with dry run, add area, visit-point upload with check, map + table).

@@ -2,7 +2,9 @@ name: Mobile
 
 # Type-checks and tests the TypeScript packages and app, then builds an installable
 # Android APK on GitHub's runners (no Expo account or local Android Studio needed).
-# Download the APK from the run's "Artifacts" section.
+# Download the APK from the run's "Artifacts" section. Builds from main are also posted
+# to the "android-test" pre-release, a direct link that opens on any phone without
+# signing in: https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
 
 on:
   pull_request:
@@ -119,3 +121,37 @@ jobs:
           name: ragoh-android-apk
           path: ${{ steps.apk.outputs.file }}
           retention-days: 30
+
+  publish:
+    name: Publish test APK (direct link)
+    needs: apk
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write # create/replace the android-test pre-release
+    concurrency:
+      group: publish-android-test
+      cancel-in-progress: false
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ragoh-android-apk
+          path: apk
+      - name: Replace the android-test pre-release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          SRC=$(ls apk/*.apk | head -1)
+          cp "$SRC" ragoh-test.apk
+          gh release delete android-test --cleanup-tag --yes || true
+          gh release create android-test ragoh-test.apk \
+            --prerelease --target "$GITHUB_SHA" \
+            --title "RAGOH test app (Android)" \
+            --notes "Latest test build of the RAGOH app from main (commit ${GITHUB_SHA::7}, built $(date -u +'%d %b %Y %H:%M') UTC). Replaced on every build; for testing only.
+
+          Install: open the link on the phone, tap the downloaded file, allow installs from this source. Server address if asked: the staging URL your administrator gave you."
+          URL="https://github.com/${GH_REPO}/releases/download/android-test/ragoh-test.apk"
+          echo "### Direct download :link:" >> "$GITHUB_STEP_SUMMARY"
+          echo "$URL" >> "$GITHUB_STEP_SUMMARY"
