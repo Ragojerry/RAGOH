@@ -19,6 +19,7 @@ from zoneinfo import ZoneInfo
 
 from geoalchemy2.shape import to_shape
 from shapely.geometry import Point
+from shapely.ops import unary_union
 from shapely.prepared import prep
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -50,6 +51,7 @@ from app.db.models import (
 )
 from app.services.stops import haversine_m
 from app.services.tracking import DEFAULT_TZ, day_bounds, user_campaign
+from app.services.work_areas import active_areas
 
 TITLES = {
     "R1": "Survey filled away from the visit point",
@@ -450,9 +452,18 @@ def r11_outside_area(ctx: DayContext) -> list[Candidate]:
         .limit(1)
     )
     good = [f for f in ctx.fixes if not f[4]]
-    if area is None or area.geom is None or len(good) < 20:
+    own = active_areas(ctx.db, ctx.user.id, ctx.day)
+    if own:
+        # The collector's own work area(s) take priority over the team's area.
+        shape_ = unary_union([to_shape(a.geom) for a in own])
+        name = ", ".join(a.name for a in own)
+    elif area is not None and area.geom is not None:
+        shape_, name = to_shape(area.geom), area.name
+    else:
         return []
-    poly = prep(to_shape(area.geom).buffer(0.002))  # ~200 m tolerance at the boundary
+    if len(good) < 20:
+        return []
+    poly = prep(shape_.buffer(0.002))  # ~200 m tolerance at the boundary
     outside = sum(1 for _, lat, lon, _, _ in good if not poly.contains(Point(lon, lat)))
     share = outside / len(good)
     if share > ctx.p("R11")["max_outside_share"]:
@@ -461,7 +472,7 @@ def r11_outside_area(ctx: DayContext) -> list[Candidate]:
                 "R11",
                 "day",
                 ctx.day.isoformat(),
-                {"outside_share": round(share, 2), "area": area.name},
+                {"outside_share": round(share, 2), "area": name},
             )
         ]
     return []

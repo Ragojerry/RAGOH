@@ -210,6 +210,21 @@ TaskManager.defineTask<{ locations: Location.LocationObject[] }>(LOCATION_TASK, 
   }
   await updateMode(last.coords.latitude, last.coords.longitude, last.timestamp);
 
+  // Work-area alerts (entering / leaving the assigned area) — works offline.
+  try {
+    const { checkWorkArea } = await import("./workArea");
+    const { localNotify } = await import("./live");
+    const st = await checkWorkArea(last.coords.latitude, last.coords.longitude, (title, body) =>
+      localNotify(title, body, { kind: "work_area" }),
+    );
+    if (st && st.inside !== ((await getMeta("work_area_logged")) === "1")) {
+      await setMeta("work_area_logged", st.inside ? "1" : "0");
+      await addDeviceEvent(st.inside ? "work_area_enter" : "work_area_leave", { area: st.area, edge_m: Math.round(st.edgeM) }, shift.id);
+    }
+  } catch {
+    // never let an alert problem stop tracking
+  }
+
   // Tell the supervisor's live map where we are (throttled; cheap when offline).
   import("./live").then((m) => m.heartbeat()).catch(() => undefined);
 

@@ -323,6 +323,7 @@ export const sqliteSyncStore: SyncStore = {
       await put("inbox_flags", s.my_flags ?? []);
       await put("inbox_supervisors", s.supervisors ?? []);
       await put("team_members", s.team_members ?? []);
+      await put("work_areas", s.work_areas ?? []);
       await db.runAsync("INSERT OR REPLACE INTO meta (key, value) VALUES ('user_id', ?)", [s.user.id]);
     });
   },

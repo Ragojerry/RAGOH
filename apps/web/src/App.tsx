@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from "react-router-dom";
 import { currentUser, logout, onAuthChange, type User } from "./lib/api";
 import { AdminPage } from "./pages/admin/Admin";
+import { AssignPage } from "./pages/Assign";
 import { AuditPage } from "./pages/Audit";
 import { CoveragePage } from "./pages/Coverage";
 import { DevicesPage } from "./pages/Devices";
@@ -18,6 +19,7 @@ const NAV = [
   ["/live", "Live map"],
   ["/replay", "Route replay"],
   ["/team", "Team overview"],
+  ["/assign", "Assignments"],
   ["/coverage", "Coverage"],
   ["/flags", "Flags"],
   ["/exports", "Exports"],
@@ -54,6 +56,7 @@ export function App() {
         <Route path="/live" element={<LivePage />} />
         <Route path="/replay" element={<ReplayPage />} />
         <Route path="/team" element={<TeamPage />} />
+        <Route path="/assign" element={<AssignPage />} />
         <Route path="/coverage" element={<CoveragePage />} />
         <Route path="/flags" element={<FlagsPage />} />
         <Route path="/flags/:id" element={<FlagsPage />} />

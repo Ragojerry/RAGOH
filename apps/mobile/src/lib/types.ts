@@ -81,6 +81,16 @@ export interface Campaign {
   config: Record<string, unknown>;
 }
 
+/** A polygon a collector is assigned to work in (GeoJSON MultiPolygon, lon/lat). */
+export interface WorkArea {
+  id: string;
+  collector_id: string;
+  name: string;
+  geometry: { type: "MultiPolygon"; coordinates: number[][][][] } | { type: "Polygon"; coordinates: number[][][] };
+  valid_from: string | null;
+  valid_to: string | null;
+}
+
 export interface Snapshot {
   server_time: string;
   user: User;
@@ -92,6 +102,8 @@ export interface Snapshot {
   supervisors?: Contact[];
   /** supervisors only: the collectors they supervise */
   team_members?: { id: string; username: string; full_name: string; phone: string | null; team_id: string; team_name: string }[];
+  /** own work areas; supervisors also get their collectors' */
+  work_areas?: WorkArea[];
 }
 
 export interface Location {

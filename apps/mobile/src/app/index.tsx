@@ -7,6 +7,7 @@ import { hasConsented } from "@/lib/consent";
 import { getMeta, setMeta } from "@/lib/db";
 import { activeShift, listAssignments, listForms, unreadCount } from "@/lib/repo";
 import { beginShift, finishShift, openBatterySettings, trackingStats } from "@/lib/tracking";
+import { workAreaStatus } from "@/lib/workArea";
 import { useT } from "@/lib/i18n";
 import { useSession } from "@/lib/session";
 import { DONE_STATUSES, type FormInfo, type Shift } from "@/lib/types";
@@ -42,6 +43,7 @@ export default function Home() {
   const [tasks, setTasks] = useState(0);
   const [busy, setBusy] = useState(false);
   const [tracking, setTracking] = useState<{ running: boolean; lastFixAt: string | null; pointsToday: number } | null>(null);
+  const [area, setArea] = useState<Awaited<ReturnType<typeof workAreaStatus>>>(null);
 
   const load = useCallback(async () => {
     setShift(await activeShift());
@@ -50,6 +52,7 @@ export default function Home() {
     setCounts({ total: a.length, done: a.filter((x) => DONE_STATUSES.includes(x.status)).length });
     setTasks(a.filter((x) => !DONE_STATUSES.includes(x.status) && (x.kind === "backcheck" || !!x.note)).length);
     setUnread(await unreadCount());
+    setArea(await workAreaStatus());
     // Supervisors fill checklists that aren't tied to a visit point.
     setOtherForms(user?.role === "collector" ? [] : await listForms("supervision"));
   }, [user]);
@@ -140,6 +143,19 @@ export default function Home() {
         )}
         <Button title={shift ? t("End shift") : t("Start shift")} variant={shift ? "secondary" : "primary"} onPress={shift ? confirmEnd : toggleShift} loading={busy} />
       </Card>
+
+      {area && (
+        <Card>
+          <View style={[styles.row, { justifyContent: "space-between" }]}>
+            <Label>{t("Work area")}</Label>
+            {shift && area.since > 0 ? (
+              <Chip text={area.inside ? t("Inside") : t("Outside")} tone={area.inside ? "ok" : "danger"} />
+            ) : null}
+          </View>
+          <Muted>{area.names.join(", ")}</Muted>
+          <Muted>{shift ? t("You get an alert when you enter or leave it.") : t("Start your shift to get alerts when you enter or leave it.")}</Muted>
+        </Card>
+      )}
 
       <Button title={unread ? t("Messages ({n} new)", { n: unread }) : t("Messages")} variant={unread ? "primary" : "secondary"} onPress={() => router.push("/messages")} />
 

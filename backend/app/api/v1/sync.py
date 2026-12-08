@@ -34,7 +34,7 @@ from fastapi import (
     status,
 )
 from pydantic import ValidationError
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.dialects.postgresql import insert as pg_insert
 from sqlalchemy.orm import Session
 
@@ -68,6 +68,7 @@ from app.db.models import (
     TeamRole,
     User,
     VisitPoint,
+    WorkArea,
 )
 from app.db.models import (
     Form as FormModel,
@@ -86,13 +87,14 @@ from app.schemas import (
     SyncPullOut,
     SyncPushIn,
     SyncPushOut,
+    SyncWorkAreaOut,
     TeamMemberSyncOut,
     UserOut,
 )
 from app.services.audit import audit
 from app.services.geo import point_wkt
 from app.services.push import deliver_pending
-from app.services.scope import visible_user_ids_condition
+from app.services.scope import supervised_team_ids, visible_user_ids_condition
 from app.services.tracking import (
     DEFAULT_TZ,
     SessionFactory,
@@ -101,6 +103,7 @@ from app.services.tracking import (
     run_processing,
     user_campaign,
 )
+from app.services.work_areas import geojson_of
 
 router = APIRouter(tags=["sync"])
 
@@ -225,8 +228,38 @@ def _snapshot(db: Session, user: User) -> SyncPullOut:
         )
         .distinct()
     )
+    today = datetime.now(UTC).date()
+    area_owners = {user.id}
+    if user.role == Role.supervisor:
+        area_owners |= {
+            uid
+            for uid in db.scalars(
+                select(TeamMember.user_id).where(
+                    TeamMember.team_id.in_(supervised_team_ids(db, user)),
+                    TeamMember.active_to.is_(None),
+                )
+            )
+        }
+    work_areas = [
+        SyncWorkAreaOut(
+            id=a.id,
+            collector_id=a.collector_id,
+            name=a.name,
+            geometry=geojson_of(a),
+            valid_from=a.valid_from,
+            valid_to=a.valid_to,
+        )  # fmt: skip
+        for a in db.scalars(
+            select(WorkArea).where(
+                WorkArea.collector_id.in_(area_owners),
+                WorkArea.is_active.is_(True),
+                or_(WorkArea.valid_to.is_(None), WorkArea.valid_to >= today),
+            )
+        )
+    ]
     return SyncPullOut(
         server_time=datetime.now(UTC),
+        work_areas=work_areas,
         user=UserOut.model_validate(user),
         campaigns=[
             CampaignSyncOut(id=c.id, name=c.name, config=merged_config(c.config)) for c in campaigns

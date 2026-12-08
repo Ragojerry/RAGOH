@@ -8,7 +8,7 @@ import type { StyleSpecification } from "@maplibre/maplibre-react-native";
 import { useEffect, useState } from "react";
 import { Text, View } from "react-native";
 import { mapStyleUrl } from "@/lib/offlineMap";
-import type { Assignment, Location } from "@/lib/types";
+import type { Assignment, Location, WorkArea } from "@/lib/types";
 import { DONE_STATUSES } from "@/lib/types";
 import { colors } from "./ui";
 
@@ -38,8 +38,25 @@ export function useMapStyle(): string | StyleSpecification | null {
   return style;
 }
 
+/** Work areas as a shaded outline (drawn under the points). */
+export function AreaLayers({ areas, id = "areas", color = "#6941C6" }: { areas: WorkArea[]; id?: string; color?: string }) {
+  if (!areas.length) return null;
+  return (
+    <GeoJSONSource
+      id={id}
+      data={{
+        type: "FeatureCollection",
+        features: areas.map((a) => ({ type: "Feature", properties: { name: a.name }, geometry: a.geometry })),
+      }}
+    >
+      <Layer id={`${id}-fill`} type="fill" paint={{ "fill-color": color, "fill-opacity": 0.08 }} />
+      <Layer id={`${id}-line`} type="line" paint={{ "line-color": color, "line-width": 2.5, "line-dasharray": [2, 1.5] }} />
+    </GeoJSONSource>
+  );
+}
+
 export function PointsMap({
-  assignments, me, onSelect, route, order, zoom = 14,
+  assignments, me, onSelect, route, order, zoom = 14, areas = [],
 }: {
   assignments: Assignment[];
   me: Location | null;
@@ -49,6 +66,8 @@ export function PointsMap({
   /** assignment id → visit order number shown on the marker */
   order?: Record<string, number>;
   zoom?: number;
+  /** work areas to outline */
+  areas?: WorkArea[];
 }) {
   const style = useMapStyle();
 
@@ -59,6 +78,7 @@ export function PointsMap({
   return (
     <Map style={{ flex: 1 }} mapStyle={style} attribution compass={false} logo={false}>
       <Camera initialViewState={{ center, zoom }} />
+      <AreaLayers areas={areas} />
       {route && route.length >= 2 && (
         <GeoJSONSource id="route" data={{ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: route } }}>
           <Layer id="route-casing" type="line" paint={{ "line-color": "#ffffff", "line-width": 7 }} layout={{ "line-cap": "round", "line-join": "round" }} />

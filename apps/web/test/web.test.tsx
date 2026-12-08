@@ -95,3 +95,15 @@ describe("admin helpers", () => {
     expect(screen.getByText("${consent} = 'yes'")).toBeTruthy();
   });
 });
+
+describe("assignments lasso", () => {
+  it("picks points inside a ring and not outside", async () => {
+    const { inRing } = await import("../src/pages/Assign");
+    const sq = [[0, 0], [1, 0], [1, 1], [0, 1], [0, 0]];
+    expect(inRing(0.5, 0.5, sq)).toBe(true);
+    expect(inRing(1.5, 0.5, sq)).toBe(false);
+    const ell = [[0, 0], [2, 0], [2, 1], [1, 1], [1, 2], [0, 2], [0, 0]];
+    expect(inRing(1.5, 1.5, ell)).toBe(false);
+    expect(inRing(0.5, 1.5, ell)).toBe(true);
+  });
+});

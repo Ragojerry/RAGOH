@@ -166,6 +166,7 @@ export function openFromNotification(data: Record<string, unknown> | undefined):
   else if (kind.startsWith("alert") && collectorId) router.push({ pathname: "/team/[id]", params: { id: collectorId } });
   else if (kind === "message") router.push("/messages");
   else if (kind === "reassign" || kind === "backcheck") router.push("/points");
+  else if (kind === "work_area") router.push("/points");
 }
 
 export function listenForTaps(): () => void {

@@ -7,7 +7,8 @@ import { formatDistance, haversineM } from "@/lib/geo";
 import { currentLocation } from "@/lib/location";
 import { listAssignments } from "@/lib/repo";
 import { formatDuration, planDay, planIsStale, savedPlan, type DayPlan, type PlanStop } from "@/lib/routing";
-import { DONE_STATUSES, STATUS_LABEL, type Assignment, type Location } from "@/lib/types";
+import { DONE_STATUSES, STATUS_LABEL, type Assignment, type Location, type WorkArea } from "@/lib/types";
+import { myWorkAreas } from "@/lib/workArea";
 
 type Filter = "todo" | "done" | "all";
 
@@ -24,12 +25,14 @@ export default function Points() {
   const [filter, setFilter] = useState<Filter>("todo");
   const [plan, setPlan] = useState<DayPlan | null>(null);
   const [planning, setPlanning] = useState(false);
+  const [areas, setAreas] = useState<WorkArea[]>([]);
 
   useFocusEffect(
     useCallback(() => {
       listAssignments().then(setItems);
       savedPlan().then(setPlan);
       currentLocation(8000).then(setMe);
+      myWorkAreas().then(setAreas);
     }, []),
   );
 
@@ -94,7 +97,7 @@ export default function Points() {
         )}
       </View>
       {view === "map" ? (
-        <PointsMap assignments={shown.map((x) => x.a)} me={me} onSelect={openPoint} route={plan && !stale ? plan.geometry : null} order={orderMap} />
+        <PointsMap assignments={shown.map((x) => x.a)} me={me} onSelect={openPoint} route={plan && !stale ? plan.geometry : null} order={orderMap} areas={areas} />
       ) : (
         <FlatList
           data={shown}
