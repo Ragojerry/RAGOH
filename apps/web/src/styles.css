@@ -34,7 +34,7 @@ h2 { font-size: 15px; margin: 0 0 8px; }
 .num { font-variant-numeric: tabular-nums; }
 
 .topbar { display: flex; align-items: center; gap: 20px; padding: 0 20px; height: 52px; background: var(--brand); color: #fff; }
-.topbar .logo { font-weight: 800; letter-spacing: .5px; }
+.topbar .logo { height: 24px; width: auto; display: block; }
 .topbar nav { display: flex; gap: 4px; flex: 1; }
 .topbar nav a { color: #d8e8df; text-decoration: none; padding: 8px 12px; border-radius: 6px; font-weight: 600; }
 .topbar nav a.active, .topbar nav a:hover { background: rgba(255,255,255,.14); color: #fff; }
@@ -89,6 +89,7 @@ td.right, th.right { text-align: right; }
 .tooltip { position: fixed; pointer-events: none; background: var(--text); color: #fff; border-radius: 6px; padding: 6px 9px; font-size: 12px; z-index: 50; white-space: nowrap; }
 
 .login { min-height: 100vh; display: grid; place-items: center; background: var(--brand); }
+.login-logo { width: 96px; height: 96px; border-radius: 20px; align-self: center; }
 .login form { width: 340px; display: flex; flex-direction: column; gap: 12px; }
 .login input { padding: 10px; }
 .drawer { position: fixed; top: 52px; right: 0; bottom: 0; width: 460px; background: var(--surface); border-left: 1px solid var(--border); box-shadow: -8px 0 24px rgba(0,0,0,.08); overflow: auto; padding: 16px; display: flex; flex-direction: column; gap: 12px; z-index: 20; }

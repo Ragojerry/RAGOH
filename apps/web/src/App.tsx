@@ -33,7 +33,7 @@ export function App() {
   return (
     <BrowserRouter>
       <header className="topbar">
-        <span className="logo">RAGOH</span>
+        <img className="logo" src="/logo-wordmark.png" alt="RAGOH" />
         <nav>
           {NAV.map(([to, label]) => (
             <NavLink key={to} to={to} className={({ isActive }) => (isActive ? "active" : "")}>{label}</NavLink>

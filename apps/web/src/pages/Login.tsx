@@ -21,7 +21,7 @@ export function LoginPage() {
   return (
     <div className="login">
       <form className="card" onSubmit={submit}>
-        <h1>RAGOH</h1>
+        <img className="login-logo" src="/logo.png" alt="RAGOH" />
         <div className="muted">Supervision dashboard — sign in with your RAGOH account.</div>
         <input autoFocus placeholder="Username" autoComplete="username" value={username} onChange={(e) => setUsername(e.target.value)} />
         <input type="password" placeholder="Password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} />

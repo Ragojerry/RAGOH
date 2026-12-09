@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
+import { Image, KeyboardAvoidingView, ScrollView, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 import { apiUrl, setApiUrl } from "@/lib/api";
 import { useT } from "@/lib/i18n";
@@ -45,7 +45,7 @@ export function LoginScreen() {
     <SafeAreaView style={styles.screen}>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1 }}>
         <ScrollView contentContainerStyle={[styles.content, { paddingTop: 48 }]} keyboardShouldPersistTaps="handled">
-          <H1>RAGOH</H1>
+          <Image source={require("../../assets/logo.png")} accessibilityLabel="RAGOH" style={{ width: 120, height: 120, alignSelf: "center", borderRadius: 26, marginBottom: 8 }} />
           <Muted>{t("Field supervision and surveys. The first sign-in needs an internet connection.")}</Muted>
           {erased && <ErrorText>{t("This phone was erased by your supervisor. Everything that was on it has been deleted.")}</ErrorText>}
           <Card>
