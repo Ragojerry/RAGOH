@@ -13,9 +13,12 @@
 | 7b — Integrations (DHIS2, Elasticsearch, DIGIT HCM) | Merged (PR #10) |
 | 8 — Hardening | Merged (PR #9) |
 | 7c — Admin screens (users, teams, projects, forms, areas & points) | Merged (PR #16) |
-| 7d — Point assignment and collector work areas | **In review** (PR) |
+| 7d — Point assignment and collector work areas | Merged (PR #19) |
 - After #16 the server kept the old dashboard `index.html`: it was the same size as the new one, so the server-side `aws s3 sync` skipped it, while the old script it pointed to was deleted. Deploy now syncs with `--exact-timestamps`, always copies `index.html`, and the smoke test checks the served page is this build and its script loads.
 - Test APK direct link: Mobile workflow builds from `main` replace the `android-test` pre-release; https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
+
+## App logo (9 Dec 2026)
+- RAGOH logo (green map-pin wordmark) as the Android launcher icon (adaptive icon with themed/monochrome variant), splash screen (`expo-splash-screen`), phone sign-in screen, and dashboard favicon, top bar and sign-in page. Visible after installing a new APK.
 
 ## Phase 7d — what's built
 - **Work areas**: one or more polygons per collector, optionally for a date range. Drawn on the dashboard, drawn by a supervisor on the phone, or uploaded (zipped shapefile in any projection, GeoJSON, KML/KMZ) with a check first. ADR 011.
