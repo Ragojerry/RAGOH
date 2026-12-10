@@ -7,10 +7,12 @@
 import type { Map as MlMap, MapMouseEvent } from "maplibre-gl";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { MapView, fitTo, labelFont, setData } from "../components/MapView";
-import { currentUser, del, errorMessage, get, patch, post, upload } from "../lib/api";
+import { currentUser, del, download, errorMessage, get, patch, post, upload } from "../lib/api";
 import { useData } from "../lib/hooks";
 
-interface Point { id: string; external_id: string; name: string; lat: number; lon: number; admin_area_id: string | null }
+interface Point { id: string; external_id: string; name: string; type: string; lat: number; lon: number; admin_area_id: string | null }
+interface ImportReport { created: number; updated: number; assignments_created: number; errors: { row?: number; error?: string; [k: string]: unknown }[] }
+const TYPES = ["household", "settlement", "facility", "school", "other"];
 interface Holder { visit_point_id: string; collector_id: string; status: string; planned_date: string | null }
 interface Collector { id: string; username: string; full_name: string; role: string; status: string; team_ids: string[] }
 interface Team { id: string; name: string; campaign_id: string }
@@ -25,7 +27,7 @@ interface ImportOut { dry_run: boolean; fields: string[]; collector_field: strin
 
 // Categorical colours for collectors (fixed order, assigned by sorted name — never by rank).
 const PALETTE = ["#2E6FD8", "#D9480F", "#2B8A3E", "#9C36B5", "#C2255C", "#0B7285", "#E67700", "#5C940D", "#364FC7", "#A61E4D"];
-const OPEN = ["pending", "en_route", "arrived"];
+const OPEN = ["pending", "en_route", "arrived", "in_progress"];
 
 /** Ray-casting point-in-polygon for a ring of [lon, lat]. */
 export function inRing(lon: number, lat: number, ring: number[][]): boolean {
@@ -43,7 +45,7 @@ function inGeometry(lon: number, lat: number, g: GeoJSON.Polygon | GeoJSON.Multi
   return polys.some(([outer, ...holes]) => !!outer && inRing(lon, lat, outer) && !holes.some((h) => inRing(lon, lat, h)));
 }
 
-type Tool = "select" | "lasso" | "draw";
+type Tool = "select" | "lasso" | "draw" | "add" | "move";
 
 /** The visit point nearest to a screen position, within `tol` pixels. */
 function nearestPoint(m: MlMap, x: number, y: number, tol = 10): string | undefined {
@@ -156,7 +158,7 @@ export function AssignPage() {
   }, [pts]);
   useEffect(() => {
     if (map.current) map.current.getCanvas().style.cursor = tool === "select" ? "" : "crosshair";
-    if (tool !== "select") setDraft([]);
+    setDraft([]);
     if (map.current) {
       if (tool === "select") map.current.doubleClickZoom.enable();
       else map.current.doubleClickZoom.disable();
@@ -179,6 +181,10 @@ export function AssignPage() {
     m.addLayer({ id: "draft-line", type: "line", source: "draft", filter: ["!=", ["geometry-type"], "Point"], paint: { "line-color": "#101828", "line-width": 2, "line-dasharray": [3, 2] } });
     m.addLayer({ id: "draft-pts", type: "circle", source: "draft", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": "#101828", "circle-stroke-color": "#FFD43B", "circle-stroke-width": 2 } });
     m.on("click", (e: MapMouseEvent) => {
+      if (toolRef.current === "add" || toolRef.current === "move") {
+        setDraft([[e.lngLat.lng, e.lngLat.lat]]);
+        return;
+      }
       if (toolRef.current !== "select") {
         setDraft((d) => [...d, [e.lngLat.lng, e.lngLat.lat]]);
         return;
@@ -197,6 +203,16 @@ export function AssignPage() {
 
   // ---- actions -------------------------------------------------------------------------
   const reload = () => { holders.reload(); areas.reload(); };
+  const reloadAll = () => { points.reload(); holders.reload(); areas.reload(); };
+  const removePicked = () => {
+    if (!window.confirm(`Remove ${selected.size} point(s)? Collectors stop seeing them at their next sync. Visits already made stay in the records.`)) return;
+    run(async () => {
+      const r = await post<{ removed: number; skipped: { point: string; reason: string }[] }>("/visit-points/delete", { visit_point_ids: [...selected] });
+      setSelected(new Set());
+      reloadAll();
+      return `${r.removed} point(s) removed.${r.skipped.length ? ` ${r.skipped.length} kept: ${r.skipped.slice(0, 4).map((x) => `${x.point} (${x.reason})`).join(", ")}.` : ""}`;
+    });
+  };
   const run = async (fn: () => Promise<string>) => {
     setBusy(true);
     setMsg(null);
@@ -267,6 +283,7 @@ export function AssignPage() {
   };
 
   const isPlanner = me.role !== "collector";
+  const canEdit = me.role === "admin" || me.role === "manager";
   if (!isPlanner) return <div className="page">Not available.</div>;
   const who = nameOf.get(collectorId);
   const myAreas = (areas.data ?? []).filter((a) => !collectorId || a.collector_id === collectorId);
@@ -303,7 +320,15 @@ export function AssignPage() {
                 <button className={tool === "lasso" ? "" : "secondary"} onClick={() => setTool("lasso")}>Lasso</button>
                 <button className="secondary" onClick={() => setSelected(new Set(pts.filter((p) => !holderOf.get(p.id)).map((p) => p.id)))}>All free</button>
                 <button className="secondary" disabled={!selected.size} onClick={() => setSelected(new Set())}>Clear</button>
+                {canEdit && <button className={tool === "add" ? "" : "secondary"} onClick={() => setTool(tool === "add" ? "select" : "add")}>+ New point</button>}
               </div>
+              {tool === "add" && (
+                <NewPoint
+                  campaignId={campaignId} pin={draft[0]} collectorId={collectorId} who={who} plannedDate={plannedDate}
+                  onCancel={() => setTool("select")}
+                  onSaved={(text) => { setTool("select"); reloadAll(); setMsg({ ok: text }); }}
+                />
+              )}
               {tool === "lasso" && (
                 <div className="card notice small">
                   Click around the points to draw a lasso ({draft.length} corners).{" "}
@@ -317,11 +342,27 @@ export function AssignPage() {
                 <label className="inline"><input type="checkbox" checked={takeFromOthers} onChange={(e) => setTakeFromOthers(e.target.checked)} /> Take points from other collectors (only ones not started)</label>
                 <button disabled={!collectorId || !selected.size || busy} onClick={assign}>{who ? `Assign to ${who}` : "Choose a collector to assign"}</button>
                 <button className="secondary" disabled={!selected.size || busy} onClick={unassign}>Take back (unassign)</button>
+                {canEdit && <button className="danger" disabled={!selected.size || busy} onClick={removePicked}>Remove picked point(s)</button>}
               </div>
+              {canEdit && selected.size === 1 && (() => {
+                const one = pts.find((p) => selected.has(p.id));
+                return one ? (
+                  <EditPoint
+                    key={one.id} point={one} pin={tool === "move" ? draft[0] : undefined} moving={tool === "move"}
+                    onMove={() => setTool(tool === "move" ? "select" : "move")}
+                    onSaved={(text) => { setTool("select"); reloadAll(); setMsg({ ok: text }); }}
+                  />
+                ) : null;
+              })()}
               <PointTable
                 points={pts} selected={selected} setSelected={setSelected} holderOf={holderOf} nameOf={nameOf} color={color}
                 collectorId={collectorId} onZoom={(p) => map.current?.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.current.getZoom(), 15) })}
               />
+              {canEdit ? (
+                <PointUpload campaignId={campaignId} onDone={(text) => { reloadAll(); fitted.current = false; setMsg({ ok: text }); }} />
+              ) : (
+                <div className="small muted">Adding, removing or uploading points is done by a manager or admin.</div>
+              )}
             </>
           ) : (
             <>
@@ -523,6 +564,142 @@ function PointTable({ points, selected, setSelected, holderOf, nameOf, color, co
         </table>
       </div>
       {rows.length > shown.length && <div className="small muted">Showing 300 of {rows.length} — search or filter to narrow.</div>}
+    </div>
+  );
+}
+
+function NewPoint({ campaignId, pin, collectorId, who, plannedDate, onCancel, onSaved }: {
+  campaignId: string; pin: [number, number] | undefined; collectorId: string; who: string | undefined; plannedDate: string;
+  onCancel: () => void; onSaved: (text: string) => void;
+}) {
+  const [name, setName] = useState("");
+  const [ext, setExt] = useState("");
+  const [type, setType] = useState("household");
+  const [give, setGive] = useState(true);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    if (!pin) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const p = await post<Point>("/visit-points", {
+        campaign_id: campaignId, name: name.trim(), external_id: ext.trim() || null, type, lon: pin[0], lat: pin[1],
+        collector_id: give && collectorId ? collectorId : null, planned_date: plannedDate || null,
+      });
+      onSaved(`Added ${p.name} (${p.external_id})${give && who ? ` and gave it to ${who}` : ""}.`);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="card form">
+      <b>New point</b>
+      <div className="small muted">{pin ? `Placed at ${pin[1].toFixed(5)}, ${pin[0].toFixed(5)} — click the map again to move it.` : "Click the map where the point is."}</div>
+      <label>Name<input value={name} onChange={(e) => setName(e.target.value)} placeholder="e.g. Household of Musa Ali" /></label>
+      <div style={{ display: "flex", gap: 8 }}>
+        <label style={{ flex: 1 }}>ID (optional)<input value={ext} onChange={(e) => setExt(e.target.value)} placeholder="auto: PT-00001" /></label>
+        <label style={{ flex: 1 }}>Type<select value={type} onChange={(e) => setType(e.target.value)}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+      </div>
+      <label className="inline"><input type="checkbox" checked={give} disabled={!collectorId} onChange={(e) => setGive(e.target.checked)} /> Give it to {who ?? "the chosen collector"}</label>
+      {error && <div className="error">{error}</div>}
+      <div style={{ display: "flex", gap: 6 }}>
+        <button disabled={!pin || !name.trim() || busy} onClick={save}>Save point</button>
+        <button className="secondary" onClick={onCancel}>Cancel</button>
+      </div>
+    </div>
+  );
+}
+
+function EditPoint({ point, pin, moving, onMove, onSaved }: {
+  point: Point; pin: [number, number] | undefined; moving: boolean; onMove: () => void; onSaved: (text: string) => void;
+}) {
+  const [name, setName] = useState(point.name);
+  const [type, setType] = useState(point.type);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const changed = name.trim() !== point.name || type !== point.type || !!pin;
+  const save = async () => {
+    setBusy(true);
+    setError(null);
+    try {
+      await patch(`/visit-points/${point.id}`, {
+        ...(name.trim() !== point.name ? { name: name.trim() } : {}),
+        ...(type !== point.type ? { type } : {}),
+        ...(pin ? { lon: pin[0], lat: pin[1] } : {}),
+      });
+      onSaved(`Saved ${name.trim()} (${point.external_id}).`);
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  return (
+    <div className="section-box">
+      <b>Edit {point.external_id}</b>
+      <label>Name<input value={name} onChange={(e) => setName(e.target.value)} /></label>
+      <label>Type<select value={type} onChange={(e) => setType(e.target.value)}>{TYPES.map((t) => <option key={t}>{t}</option>)}</select></label>
+      <div style={{ display: "flex", gap: 6, alignItems: "center", flexWrap: "wrap" }}>
+        <button className={moving ? "" : "secondary"} onClick={onMove}>{moving ? "Cancel move" : "Move on map"}</button>
+        {moving && <span className="small muted">{pin ? "New place set — Save to keep it." : "Click the new place on the map."}</span>}
+      </div>
+      {error && <div className="error">{error}</div>}
+      <button disabled={!changed || !name.trim() || busy} onClick={save}>Save changes</button>
+    </div>
+  );
+}
+
+function PointUpload({ campaignId, onDone }: { campaignId: string; onDone: (text: string) => void }) {
+  const [file, setFile] = useState<File | null>(null);
+  const [check, setCheck] = useState<ImportReport | null>(null);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const run = async (dry: boolean) => {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      const r = await upload<ImportReport>("/visit-points/import", file, { campaign_id: campaignId, dry_run: String(dry) });
+      if (dry) setCheck(r);
+      else {
+        setCheck(null);
+        setFile(null);
+        onDone(`Uploaded: ${r.created} new point(s), ${r.updated} updated${r.assignments_created ? `, ${r.assignments_created} assigned` : ""}${r.errors.length ? `; ${r.errors.length} row(s) skipped` : ""}.`);
+      }
+    } catch (e) {
+      setError(errorMessage(e));
+    } finally {
+      setBusy(false);
+    }
+  };
+  const template = () => download("/visit-points/template.xlsx", {}).catch((e) => setError(errorMessage(e)));
+  const ok = check ? check.created + check.updated : 0;
+  return (
+    <div className="section-box">
+      <b>Upload points (Excel, CSV or GeoJSON)</b>
+      <div className="small muted">
+        One row per point with columns <code>external_id</code>, <code>name</code>, <code>lat</code>, <code>lon</code>; optional <code>type</code>, <code>collector</code> (username, to assign it), <code>planned_date</code>, <code>priority</code>, <code>geofence_m</code>. The first sheet is read. Rows with an ID that already exists update that point.{" "}
+        <a href="#" onClick={(e) => { e.preventDefault(); template(); }}>Download a template</a> (Excel).
+      </div>
+      <input type="file" accept=".xlsx,.csv,.geojson,.json" onChange={(e) => { setFile(e.target.files?.[0] ?? null); setCheck(null); }} />
+      <div style={{ display: "flex", gap: 6 }}>
+        <button className="secondary" disabled={!file || busy} onClick={() => run(true)}>Check file</button>
+        <button disabled={!check || !ok || busy} onClick={() => run(false)}>Upload {ok || ""}</button>
+      </div>
+      {error && <div className="error">{error}</div>}
+      {check && (
+        <div className="small">
+          <div><b>{check.created}</b> new · <b>{check.updated}</b> updated · <b>{check.assignments_created}</b> to assign · <b>{check.errors.length}</b> with problems</div>
+          {check.errors.length > 0 && (
+            <ul style={{ maxHeight: 140, overflow: "auto", margin: "4px 0", paddingLeft: 18 }}>
+              {check.errors.slice(0, 50).map((er, i) => <li key={i} className="error">Row {String(er.row ?? "?")}: {String(er.error ?? er.message ?? JSON.stringify(er))}</li>)}
+            </ul>
+          )}
+        </div>
+      )}
     </div>
   );
 }
