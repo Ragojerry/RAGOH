@@ -2,6 +2,7 @@
 
 import json
 import logging
+import re
 from datetime import UTC, datetime
 from typing import Any
 
@@ -19,7 +20,25 @@ class JsonFormatter(logging.Formatter):
         return json.dumps(out, ensure_ascii=False)
 
 
+TOKEN_IN_URL = re.compile(r"(token=)[^&\s\"]+")
+
+
+class RedactTokens(logging.Filter):
+    """Data tokens can arrive in the query string (?token=…, for Excel and Google Sheets).
+    Keep them out of the access log."""
+
+    def filter(self, record: logging.LogRecord) -> bool:
+        if record.args and isinstance(record.args, tuple):
+            record.args = tuple(
+                TOKEN_IN_URL.sub(r"\1***", a) if isinstance(a, str) else a for a in record.args
+            )
+        if isinstance(record.msg, str):
+            record.msg = TOKEN_IN_URL.sub(r"\1***", record.msg)
+        return True
+
+
 def setup_logging(as_json: bool) -> None:
+    logging.getLogger("uvicorn.access").addFilter(RedactTokens())
     handler = logging.StreamHandler()
     handler.setFormatter(
         JsonFormatter()

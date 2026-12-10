@@ -71,5 +71,12 @@ Event batch:
     { "type": "flag_closed", "id": "…", "rule": "R1", "severity": "high", "status": "resolved", "comment": "…" } ] }
 ```
 
+## BI tools (Power BI, Excel, Google Sheets, Tableau, R, Python)
+Pull model, no server settings needed. In the dashboard: **Form data → Connect BI tools → Make token**, then copy a link.
+- `GET /api/v1/feeds/forms` — forms you can pull.
+- `GET /api/v1/feeds/forms/{form_id}.csv` or `.json` — one row per submission: `submission_id, submitted_at, date, collector, team, area, point_id, duration_min, lat, lon, accuracy_m, form_version`, then one column per question. Options: `labels=true`, `date_from`, `date_to`, `team_id`, `collector_id`, `filters` (JSON list of `{field, op, value}`).
+- `GET /api/v1/feeds/kpis.csv` or `.json` — every KPI with its value, target and status, plus one row per group of its breakdown. Options: `campaign_id`, `date_from`, `date_to`, `team_id`.
+- Auth: `?token=rgh_…`, or Basic auth with the token as password (Power BI), or `Authorization: Bearer rgh_…`. A token reads exactly what its owner can see; switch it off on the same page. See ADR 012.
+
 ## Exports
 For everything else, the dashboard's **Exports** page gives CSV/Excel and GeoJSON (see DASHBOARD.md).

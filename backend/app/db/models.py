@@ -742,3 +742,42 @@ Index("ix_flags_status_severity", Flag.status, Flag.severity)
 Index("ix_device_events_user_time", DeviceEvent.user_id, DeviceEvent.occurred_at)
 Index("ix_audit_logs_action_time", AuditLog.action, AuditLog.created_at)
 Index("ix_notifications_status", Notification.status)
+
+
+class Kpi(TimestampMixin, Base):
+    """A custom indicator on a form's submissions, e.g. "% households with a net"."""
+
+    __tablename__ = "kpis"
+    id: Mapped[uuid.UUID] = _uuid()
+    campaign_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("campaigns.id"), index=True)
+    form_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("forms.id", ondelete="CASCADE"))
+    name: Mapped[str] = mapped_column(String(200))
+    description: Mapped[str | None] = mapped_column(Text)
+    agg: Mapped[str] = mapped_column(String(20))  # count|sum|avg|min|max|median|distinct|percent
+    field: Mapped[str | None] = mapped_column(String(200))
+    filters: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    numerator: Mapped[list[dict[str, Any]]] = mapped_column(JSONB, default=list)
+    target: Mapped[float | None] = mapped_column(Float)
+    higher_is_better: Mapped[bool] = mapped_column(Boolean, default=True)
+    unit: Mapped[str | None] = mapped_column(String(20))
+    breakdown: Mapped[str] = mapped_column(String(20), default="team")
+    position: Mapped[int] = mapped_column(Integer, default=0)
+    created_by: Mapped[uuid.UUID | None] = mapped_column(ForeignKey("users.id"))
+
+
+class ApiToken(Base):
+    """A personal read-only token for BI tools (Power BI, Excel, Google Sheets…).
+    Only a hash is stored; the token is shown once when it is made."""
+
+    __tablename__ = "api_tokens"
+    id: Mapped[uuid.UUID] = _uuid()
+    user_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True
+    )
+    name: Mapped[str] = mapped_column(String(100))
+    prefix: Mapped[str] = mapped_column(String(12))
+    token_hash: Mapped[str] = mapped_column(String(128), unique=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    expires_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    last_used_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
+    revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))

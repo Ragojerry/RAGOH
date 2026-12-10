@@ -13,6 +13,7 @@ from app.api.v1 import (
     devices,
     exports,
     flags,
+    form_data,
     forms,
     integrations,
     live,
@@ -77,6 +78,7 @@ for module in (
     audit_logs,
     integrations,
     work_areas,
+    form_data,
 ):
     api.include_router(module.router)
 app.include_router(api)
