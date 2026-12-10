@@ -19,6 +19,7 @@
 
 ## App logo (9 Dec 2026)
 - RAGOH logo (green map-pin wordmark) as the Android launcher icon (adaptive icon with themed/monochrome variant), splash screen (`expo-splash-screen`), phone sign-in screen, and dashboard favicon, top bar and sign-in page. Visible after installing a new APK.
+- Each APK build now gets its own Android versionCode (100 + build number), so installing it is a proper update and the launcher refreshes the icon; the PIN screen also shows the logo. Version is shown in Settings.
 
 ## Phase 7d — what's built
 - **Work areas**: one or more polygons per collector, optionally for a date range. Drawn on the dashboard, drawn by a supervisor on the phone, or uploaded (zipped shapefile in any projection, GeoJSON, KML/KMZ) with a check first. ADR 011.
