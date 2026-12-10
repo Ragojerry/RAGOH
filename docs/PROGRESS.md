@@ -17,6 +17,9 @@
 - After #16 the server kept the old dashboard `index.html`: it was the same size as the new one, so the server-side `aws s3 sync` skipped it, while the old script it pointed to was deleted. Deploy now syncs with `--exact-timestamps`, always copies `index.html`, and the smoke test checks the served page is this build and its script loads.
 - Test APK direct link: Mobile workflow builds from `main` replace the `android-test` pre-release; https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
 
+## Assignments page fix (10 Dec 2026)
+- Clicking a point on the Assignments map was hard to hit (exact 4–5 px dot); clicks now pick the nearest point within 10 px, dots are larger, and the cursor shows a hand near one. Added a Points list with search, filters and tick boxes as a second way to pick points.
+
 ## App logo (9 Dec 2026)
 - RAGOH logo (green map-pin wordmark) as the Android launcher icon (adaptive icon with themed/monochrome variant), splash screen (`expo-splash-screen`), phone sign-in screen, and dashboard favicon, top bar and sign-in page. Visible after installing a new APK.
 - Each APK build now gets its own Android versionCode (100 + build number), so installing it is a proper update and the launcher refreshes the icon; the PIN screen also shows the logo. Version is shown in Settings.

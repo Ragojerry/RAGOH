@@ -45,6 +45,20 @@ function inGeometry(lon: number, lat: number, g: GeoJSON.Polygon | GeoJSON.Multi
 
 type Tool = "select" | "lasso" | "draw";
 
+/** The visit point nearest to a screen position, within `tol` pixels. */
+function nearestPoint(m: MlMap, x: number, y: number, tol = 10): string | undefined {
+  const hits = m.queryRenderedFeatures([[x - tol, y - tol], [x + tol, y + tol]], { layers: ["pts"] });
+  let best: string | undefined;
+  let bestD = Infinity;
+  for (const f of hits) {
+    if (f.geometry.type !== "Point") continue;
+    const p = m.project(f.geometry.coordinates as [number, number]);
+    const d = (p.x - x) ** 2 + (p.y - y) ** 2;
+    if (d < bestD) { bestD = d; best = f.properties?.id as string | undefined; }
+  }
+  return best;
+}
+
 export function AssignPage() {
   const me = currentUser()!;
   const campaigns = useData(() => get<Campaign[]>("/campaigns"), []);
@@ -160,7 +174,7 @@ export function AssignPage() {
       if (!m.getLayer("areas-label")) m.addLayer({ id: "areas-label", type: "symbol", source: "areas", layout: { "text-field": ["get", "label"], "text-font": font, "text-size": 12 }, paint: { "text-color": "#101828", "text-halo-color": "#fff", "text-halo-width": 1.5 } });
     });
     m.addLayer({ id: "pts-sel", type: "circle", source: "pts", filter: ["==", ["get", "sel"], 1], paint: { "circle-radius": 11, "circle-color": "#FFD43B", "circle-opacity": 0.85 } });
-    m.addLayer({ id: "pts", type: "circle", source: "pts", paint: { "circle-radius": ["case", ["==", ["get", "mine"], 1], 6, 4.5], "circle-color": ["get", "color"], "circle-stroke-color": ["case", ["==", ["get", "sel"], 1], "#101828", "#344054"], "circle-stroke-width": ["case", ["==", ["get", "sel"], 1], 2.5, 1] } });
+    m.addLayer({ id: "pts", type: "circle", source: "pts", paint: { "circle-radius": ["case", ["==", ["get", "mine"], 1], 7, 5.5], "circle-color": ["get", "color"], "circle-stroke-color": ["case", ["==", ["get", "sel"], 1], "#101828", "#344054"], "circle-stroke-width": ["case", ["==", ["get", "sel"], 1], 2.5, 1] } });
     m.addLayer({ id: "draft-fill", type: "fill", source: "draft", filter: ["==", ["geometry-type"], "Polygon"], paint: { "fill-color": "#FFD43B", "fill-opacity": 0.25 } });
     m.addLayer({ id: "draft-line", type: "line", source: "draft", filter: ["!=", ["geometry-type"], "Point"], paint: { "line-color": "#101828", "line-width": 2, "line-dasharray": [3, 2] } });
     m.addLayer({ id: "draft-pts", type: "circle", source: "draft", filter: ["==", ["geometry-type"], "Point"], paint: { "circle-radius": 5, "circle-color": "#101828", "circle-stroke-color": "#FFD43B", "circle-stroke-width": 2 } });
@@ -169,12 +183,14 @@ export function AssignPage() {
         setDraft((d) => [...d, [e.lngLat.lng, e.lngLat.lat]]);
         return;
       }
-      const hit = m.queryRenderedFeatures(e.point, { layers: ["pts"] })[0];
-      const id = hit?.properties?.id as string | undefined;
+      const id = nearestPoint(m, e.point.x, e.point.y);
       if (id) setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
     });
-    m.on("mouseenter", "pts", () => { if (toolRef.current === "select") m.getCanvas().style.cursor = "pointer"; });
-    m.on("mouseleave", "pts", () => { if (toolRef.current === "select") m.getCanvas().style.cursor = ""; });
+    // Dots are small: accept clicks within 10 px and show a hand cursor near one.
+    m.on("mousemove", (e: MapMouseEvent) => {
+      if (toolRef.current === "select") m.getCanvas().style.cursor = nearestPoint(m, e.point.x, e.point.y) ? "pointer" : "";
+    });
+    if (import.meta.env.DEV) (window as unknown as { __assignMap?: MlMap }).__assignMap = m;
     if (pts.length && !fitted.current) { fitTo(m, pts.map((p) => [p.lon, p.lat])); fitted.current = true; }
     return () => { map.current = null; };
   };
@@ -302,6 +318,10 @@ export function AssignPage() {
                 <button disabled={!collectorId || !selected.size || busy} onClick={assign}>{who ? `Assign to ${who}` : "Choose a collector to assign"}</button>
                 <button className="secondary" disabled={!selected.size || busy} onClick={unassign}>Take back (unassign)</button>
               </div>
+              <PointTable
+                points={pts} selected={selected} setSelected={setSelected} holderOf={holderOf} nameOf={nameOf} color={color}
+                collectorId={collectorId} onZoom={(p) => map.current?.easeTo({ center: [p.lon, p.lat], zoom: Math.max(map.current.getZoom(), 15) })}
+              />
             </>
           ) : (
             <>
@@ -441,6 +461,68 @@ function AreaUpload({ campaignId, collectorId, who, onPreview, onDone }: {
           </table>
         </div>
       )}
+    </div>
+  );
+}
+
+function PointTable({ points, selected, setSelected, holderOf, nameOf, color, collectorId, onZoom }: {
+  points: Point[]; selected: Set<string>; setSelected: (f: (s: Set<string>) => Set<string>) => void;
+  holderOf: Map<string, Holder>; nameOf: Map<string, string>; color: Map<string, string>; collectorId: string;
+  onZoom: (p: Point) => void;
+}) {
+  const [q, setQ] = useState("");
+  const [show, setShow] = useState<"all" | "free" | "theirs" | "picked">("all");
+  const rows = useMemo(() => {
+    const needle = q.trim().toLowerCase();
+    return points.filter((p) => {
+      const h = holderOf.get(p.id);
+      if (show === "free" && h) return false;
+      if (show === "theirs" && (!collectorId || h?.collector_id !== collectorId)) return false;
+      if (show === "picked" && !selected.has(p.id)) return false;
+      return !needle || p.name.toLowerCase().includes(needle) || p.external_id.toLowerCase().includes(needle);
+    });
+  }, [points, holderOf, show, collectorId, selected, q]);
+  const shown = rows.slice(0, 300);
+  const allOn = shown.length > 0 && shown.every((p) => selected.has(p.id));
+  const toggle = (id: string) => setSelected((s) => { const n = new Set(s); if (n.has(id)) n.delete(id); else n.add(id); return n; });
+  return (
+    <div className="section-box">
+      <b>Points list</b>
+      <div style={{ display: "flex", gap: 6 }}>
+        <input placeholder="Search name or ID" value={q} onChange={(e) => setQ(e.target.value)} style={{ flex: 1, minWidth: 0 }} />
+        <select value={show} onChange={(e) => setShow(e.target.value as typeof show)} style={{ width: 130, flex: "none" }}>
+          <option value="all">All</option>
+          <option value="free">Not assigned</option>
+          <option value="theirs" disabled={!collectorId}>This collector's</option>
+          <option value="picked">Picked</option>
+        </select>
+      </div>
+      <div style={{ maxHeight: 320, overflow: "auto" }}>
+        <table className="data">
+          <thead>
+            <tr>
+              <th><input type="checkbox" aria-label="Pick all shown" checked={allOn} onChange={() => setSelected((s) => { const n = new Set(s); for (const p of shown) { if (allOn) n.delete(p.id); else n.add(p.id); } return n; })} /></th>
+              <th>Point</th><th>With</th>
+            </tr>
+          </thead>
+          <tbody>
+            {shown.map((p) => {
+              const h = holderOf.get(p.id);
+              return (
+                <tr key={p.id} className={selected.has(p.id) ? "selected" : ""}>
+                  <td><input type="checkbox" aria-label={`Pick ${p.name}`} checked={selected.has(p.id)} onChange={() => toggle(p.id)} /></td>
+                  <td><a href="#" onClick={(e) => { e.preventDefault(); onZoom(p); }}>{p.name}</a><div className="small muted">{p.external_id}</div></td>
+                  <td className="small">
+                    {h ? <><span className="dot" style={{ background: OPEN.includes(h.status) ? color.get(h.collector_id) : "#475467" }} /> {nameOf.get(h.collector_id) ?? "another collector"}{OPEN.includes(h.status) ? "" : ` (${h.status})`}</> : <span className="muted">—</span>}
+                  </td>
+                </tr>
+              );
+            })}
+            {!rows.length && <tr><td colSpan={3} className="muted">No points match.</td></tr>}
+          </tbody>
+        </table>
+      </div>
+      {rows.length > shown.length && <div className="small muted">Showing 300 of {rows.length} — search or filter to narrow.</div>}
     </div>
   );
 }
