@@ -3,7 +3,7 @@ import "@/lib/tracking";
 import { Stack, type ErrorBoundaryProps } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import { useEffect } from "react";
-import { ActivityIndicator, Text, View } from "react-native";
+import { ActivityIndicator, Image, Text, View } from "react-native";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { LoginScreen, SetPinScreen, UnlockScreen } from "@/components/AuthScreens";
 import { PrivacyGate } from "@/components/PrivacyNotice";
@@ -33,7 +33,15 @@ function Gate() {
         contentStyle: { backgroundColor: colors.bg },
       }}
     >
-      <Stack.Screen name="index" options={{ title: "RAGOH" }} />
+      <Stack.Screen
+        name="index"
+        options={{
+          title: "RAGOH",
+          headerTitle: () => (
+            <Image source={require("../../assets/logo-wordmark.png")} accessibilityLabel="RAGOH" resizeMode="contain" style={{ height: 28, width: 97 }} />
+          ),
+        }}
+      />
       <Stack.Screen name="points" options={{ title: "My points" }} />
       <Stack.Screen name="point/[id]" options={{ title: "Visit point" }} />
       <Stack.Screen name="form/[versionId]" options={{ title: "Survey" }} />

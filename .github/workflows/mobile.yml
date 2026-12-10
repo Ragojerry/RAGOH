@@ -77,7 +77,13 @@ jobs:
           EXPO_OFFLINE: "1"
           CI: "1"
           EXPO_PROJECT_ID: ${{ vars.EXPO_PROJECT_ID }}
-        run: npx expo prebuild --platform android --no-install
+        run: |
+          # Every build gets a higher versionCode so phones treat it as a real update
+          # (Android and launchers refresh the icon and splash only when this changes).
+          VC=$((100 + GITHUB_RUN_NUMBER))
+          node -e "const f='app.json',j=require('./'+f);j.expo.android.versionCode=$VC;require('fs').writeFileSync(f,JSON.stringify(j,null,2))"
+          echo "Android versionCode: $VC" >> "$GITHUB_STEP_SUMMARY"
+          npx expo prebuild --platform android --no-install
       - name: Build release APK
         working-directory: apps/mobile/android
         env:

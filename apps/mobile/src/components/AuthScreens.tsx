@@ -77,7 +77,8 @@ function PinPad({ title, subtitle, onDone, error }: { title: string; subtitle: s
   const [value, setValue] = useState("");
   return (
     <SafeAreaView style={styles.screen}>
-      <View style={[styles.content, { paddingTop: 64 }]}>
+      <View style={[styles.content, { paddingTop: 40 }]}>
+        <Image source={require("../../assets/logo.png")} accessibilityLabel="RAGOH" style={{ width: 88, height: 88, alignSelf: "center", borderRadius: 20, marginBottom: 4 }} />
         <H1>{title}</H1>
         <Muted>{subtitle}</Muted>
         <Input
