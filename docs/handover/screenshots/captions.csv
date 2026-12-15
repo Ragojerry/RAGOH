@@ -1,0 +1,61 @@
+ref,file,caption
+W01,web/W01-login.jpg,Sign-in page (empty)
+W02,web/W02-login-error.jpg,Sign-in page after a wrong password
+W03,web/W03-collector-on-web.jpg,What a collector sees when signing in to the web dashboard
+W04,web/W04-live-map.jpg,"Live map (admin): collectors, points, status list"
+W05,web/W05-live-map-collector.jpg,Live map with a collector selected
+W06,web/W06-replay-empty.jpg,Route replay before choosing a collector
+W07,web/W07-replay-day.jpg,Route replay of a collector's day (2026-12-08)
+W08,web/W08-team-overview.jpg,"Team overview (date range, tiles, charts, collector table)"
+W09,web/W09-assign-points.jpg,Assignments → Points tab
+W10,web/W10-assign-work-areas.jpg,Assignments → Work areas tab
+W11,web/W11-data-summary.jpg,Form data → Summary
+W12,web/W12-data-submissions.jpg,Form data → Submissions table and downloads
+W13,web/W13-data-submission-detail.jpg,Form data → one submission opened
+W14,web/W14-data-kpis.jpg,Form data → KPIs
+W15,web/W15-data-kpi-editor.jpg,Form data → New KPI editor
+W16,web/W16-data-connect.jpg,Form data → Connect BI tools (no token shown)
+W17,web/W17-coverage.jpg,Coverage by area and supervision coverage
+W18,web/W18-flags-list.jpg,Flags inbox
+W19,web/W19-flag-detail.jpg,"A flag opened: evidence, history and actions"
+W20,web/W20-exports.jpg,Exports page
+W21,web/W21-phones.jpg,"Phones (devices): status, battery, block/erase"
+W22,web/W22-audit-log.jpg,Audit log
+W23,web/W23-privacy.jpg,Privacy notice page
+W24,web/W24-integrations.jpg,"Integrations (admins): Elasticsearch, DHIS2, DIGIT HCM"
+W25,web/W25-admin-projects.jpg,Admin → Projects
+W26,web/W26-admin-projects-detail.jpg,Admin → Projects: form / details panel
+W27,web/W27-admin-users.jpg,Admin → Users
+W28,web/W28-admin-users-detail.jpg,Admin → Users: form / details panel
+W29,web/W29-admin-teams.jpg,Admin → Teams
+W30,web/W30-admin-teams-detail.jpg,Admin → Teams: form / details panel
+W31,web/W31-admin-forms.jpg,Admin → Forms
+W32,web/W32-admin-forms-detail.jpg,Admin → Forms: form / details panel
+W33,web/W33-admin-places.jpg,Admin → Areas & points
+W34,web/W34-admin-places-detail.jpg,Admin → Areas & points: form / details panel
+W35,web/W35-supervisor-nav.jpg,"Supervisor view: no Audit log, Admin or Integrations in the menu"
+W36,web/W36-supervisor-admin-redirect.jpg,Supervisor opening /admin is sent back to the live map
+W37,web/W37-manager-users.jpg,Manager view of Admin → Users (only their areas)
+A01,api/A01-swagger-overview.jpg,Swagger UI: endpoint groups
+A02,api/A02-auth.jpg,"Swagger UI: 'auth' endpoints, first one expanded (parameters, body schema, responses)"
+A03,api/A03-users.jpg,"Swagger UI: 'users' endpoints, first one expanded (parameters, body schema, responses)"
+A04,api/A04-admin-areas.jpg,"Swagger UI: 'admin areas' endpoints, first one expanded (parameters, body schema, responses)"
+A05,api/A05-campaigns.jpg,"Swagger UI: 'campaigns' endpoints, first one expanded (parameters, body schema, responses)"
+A06,api/A06-teams.jpg,"Swagger UI: 'teams' endpoints, first one expanded (parameters, body schema, responses)"
+A07,api/A07-visit-points.jpg,"Swagger UI: 'visit points' endpoints, first one expanded (parameters, body schema, responses)"
+A08,api/A08-forms.jpg,"Swagger UI: 'forms' endpoints, first one expanded (parameters, body schema, responses)"
+A09,api/A09-sync.jpg,"Swagger UI: 'sync' endpoints, first one expanded (parameters, body schema, responses)"
+A10,api/A10-tracking.jpg,"Swagger UI: 'tracking' endpoints, first one expanded (parameters, body schema, responses)"
+A11,api/A11-flags.jpg,"Swagger UI: 'flags' endpoints, first one expanded (parameters, body schema, responses)"
+A12,api/A12-routing.jpg,"Swagger UI: 'routing' endpoints, first one expanded (parameters, body schema, responses)"
+A13,api/A13-live.jpg,"Swagger UI: 'live' endpoints, first one expanded (parameters, body schema, responses)"
+A14,api/A14-dashboard.jpg,"Swagger UI: 'dashboard' endpoints, first one expanded (parameters, body schema, responses)"
+A15,api/A15-exports.jpg,"Swagger UI: 'exports' endpoints, first one expanded (parameters, body schema, responses)"
+A16,api/A16-devices.jpg,"Swagger UI: 'devices' endpoints, first one expanded (parameters, body schema, responses)"
+A17,api/A17-audit.jpg,"Swagger UI: 'audit' endpoints, first one expanded (parameters, body schema, responses)"
+A18,api/A18-integrations.jpg,"Swagger UI: 'integrations' endpoints, first one expanded (parameters, body schema, responses)"
+A19,api/A19-work-areas.jpg,"Swagger UI: 'work areas' endpoints, first one expanded (parameters, body schema, responses)"
+A20,api/A20-form-data.jpg,"Swagger UI: 'form data' endpoints, first one expanded (parameters, body schema, responses)"
+A21,api/A21-system.jpg,"Swagger UI: 'system' endpoints, first one expanded (parameters, body schema, responses)"
+A90,api/A90-schemas.jpg,Swagger UI: data schemas (models) list
+A91,api/A91-redoc.jpg,ReDoc view of the same API

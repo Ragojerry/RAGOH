@@ -1,0 +1,72 @@
+kind,name,default,defined_in,notes
+backend env var,RAGOH_ENV,'local',backend/app/core/config.py,local | test | staging | production
+backend env var,RAGOH_DATABASE_URL,'postgresql+psycopg://ragoh:ragoh@localhost:5432/ragoh',backend/app/core/config.py,
+backend env var,RAGOH_REDIS_URL,'redis://localhost:6379/0',backend/app/core/config.py,
+backend env var,RAGOH_JWT_SECRET,(secret — not shown),backend/app/core/config.py,
+backend env var,RAGOH_JWT_ALGORITHM,'HS256',backend/app/core/config.py,
+backend env var,RAGOH_ACCESS_TOKEN_MINUTES,(secret — not shown),backend/app/core/config.py,
+backend env var,RAGOH_REFRESH_TOKEN_DAYS,(secret — not shown),backend/app/core/config.py,
+backend env var,RAGOH_LOGIN_MAX_ATTEMPTS,5,backend/app/core/config.py,Login rate limiting: max failed attempts per username+IP within the window.
+backend env var,RAGOH_LOGIN_WINDOW_SECONDS,900,backend/app/core/config.py,
+backend env var,RAGOH_CORS_ORIGINS,['*'],backend/app/core/config.py,
+backend env var,RAGOH_GIT_SHA,'dev',backend/app/core/config.py,
+backend env var,RAGOH_COUNTRY_BBOX,"(2.6, 4.2, 14.7, 13.9)",backend/app/core/config.py,Rough bounding box used to reject visit points with swapped/invalid coordinates.
+backend env var,RAGOH_MAX_IMPORT_ROWS,50000,backend/app/core/config.py,
+backend env var,RAGOH_MEDIA_DIR,'/tmp/ragoh-media',backend/app/core/config.py,noqa: S108
+backend env var,RAGOH_MAX_MEDIA_BYTES,5242880,backend/app/core/config.py,
+backend env var,RAGOH_OSRM_URL,None,backend/app/core/config.py,Routing engines (docker services on the pilot server). Empty = straight-line fallback.
+backend env var,RAGOH_VROOM_URL,None,backend/app/core/config.py,
+backend env var,RAGOH_EXPO_PUSH_URL,'https://exp.host/--/api/v2/push/send',backend/app/core/config.py,"Expo push service. Unset access token is fine for the free tier; set """" to disable push."
+backend env var,RAGOH_EXPO_ACCESS_TOKEN,None,backend/app/core/config.py,
+backend env var,RAGOH_PUSH_ENABLED,True,backend/app/core/config.py,
+backend env var,RAGOH_LOG_JSON,False,backend/app/core/config.py,Observability: JSON log lines (for CloudWatch/grep) and optional Sentry (self-hosted ok).
+backend env var,RAGOH_SENTRY_DSN,None,backend/app/core/config.py,
+backend env var,RAGOH_ES_API_KEY,None,backend/app/core/config.py,"Elasticsearch API key (base64 id:key), or"
+backend env var,RAGOH_ES_USERNAME,None,backend/app/core/config.py,
+backend env var,RAGOH_ES_PASSWORD,None,backend/app/core/config.py,
+backend env var,RAGOH_DHIS2_PASSWORD,None,backend/app/core/config.py,
+backend env var,RAGOH_DIGIT_PASSWORD,None,backend/app/core/config.py,
+backend env var,RAGOH_DIGIT_CLIENT_AUTH,'ZWdvdi11c2VyLWNsaWVudDo=',backend/app/core/config.py,"DIGIT default ""egov-user-client:"""
+backend env var,RAGOH_WEBHOOK_SECRET,None,backend/app/core/config.py,HMAC key for the signed-webhook mode
+backend env var,RAGOH_ROUTING_TIMEOUT_S,10.0,backend/app/core/config.py,
+backend env var,RAGOH_TILES_DIR,'/data/tiles',backend/app/core/config.py,"Offline map assets (tiles, fonts, style layers) produced by the routing-data workflow."
+backend env var,RAGOH_TILESET,'fct',backend/app/core/config.py,
+backend env var,RAGOH_MAX_PUSH_RECORDS,2000,backend/app/core/config.py,Max records accepted in one sync push (phones send in batches).
+staging compose variable (.env written by deploy.sh),ADMIN_PASSWORD,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),API_IMAGE,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),DB_PASSWORD,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),DEMO_PASSWORD,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),DHIS,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),DIGIT_CLIENT_AUTH,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),DIGIT_PASSWORD,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),ES_API_KEY,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),JWT_SECRET,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),RAGOH_HOST,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),SENTRY_DSN,,deploy/staging/docker-compose.yml,
+staging compose variable (.env written by deploy.sh),WEBHOOK_SECRET,,deploy/staging/docker-compose.yml,
+AWS SSM Parameter Store (SecureString),/ragoh/staging/ADMIN_PASSWORD,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/DB_PASSWORD,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/DEMO_PASSWORD,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/DHIS,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/DIGIT_CLIENT_AUTH,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/DIGIT_PASSWORD,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/ES_API_KEY,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/JWT_SECRET,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/SENTRY_DSN,,deploy/staging/deploy.sh,read at deploy; never in the repo
+AWS SSM Parameter Store (SecureString),/ragoh/staging/WEBHOOK_SECRET,,deploy/staging/deploy.sh,read at deploy; never in the repo
+GitHub repository variable,AWS_REGION,,.github/workflows/deploy.yml,
+GitHub repository variable,AWS_ROLE_ARN,,.github/workflows/deploy.yml,
+GitHub repository variable,TF_STATE_BUCKET,,.github/workflows/deploy.yml,
+GitHub repository variable,EXPO_PROJECT_ID,,.github/workflows/mobile.yml,
+GitHub repository variable,RAGOH_API_URL,,.github/workflows/mobile.yml,
+GitHub repository secret,ANDROID_KEYSTORE_B64,,.github/workflows/mobile.yml,value not visible from code
+GitHub repository secret,ANDROID_KEYSTORE_PASSWORD,,.github/workflows/mobile.yml,value not visible from code
+GitHub repository secret,ANDROID_KEY_ALIAS,,.github/workflows/mobile.yml,value not visible from code
+GitHub repository secret,GOOGLE_SERVICES_JSON_B64,,.github/workflows/mobile.yml,value not visible from code
+GitHub repository variable,AWS_REGION,,.github/workflows/routing-data.yml,
+GitHub repository variable,AWS_ROLE_ARN,,.github/workflows/routing-data.yml,
+Terraform variable,region,"""eu-north-1""",infra/terraform/envs/staging/variables.tf,AWS region (from the AWS_REGION GitHub variable)
+Terraform variable,instance_type,"""t3.small""",infra/terraform/envs/staging/variables.tf,Pilot server size. t3.small = 2 vCPU / 2 GB (enough for API + DB + Redis for a 6-person pilot).
+Terraform variable,disk_gb,30,infra/terraform/envs/staging/variables.tf,"Root disk size (database, images, map data)."
+Terraform variable,domain_name,"""""",infra/terraform/envs/staging/variables.tf,Optional own domain (e.g. api.ragoh.example.org). Empty = free <ip>.sslip.io hostname.
+Terraform variable,backup_retention_days,30,infra/terraform/envs/staging/variables.tf,How long nightly database backups are kept in S3.

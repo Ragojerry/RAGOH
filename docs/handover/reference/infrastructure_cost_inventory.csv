@@ -1,0 +1,18 @@
+service,resource (from Terraform / repo),pricing basis (AWS list price eu-north-1 unless noted),estimate_usd_per_month_running,estimate_usd_per_month_if_instance_stopped,estimate_usd_per_month_after_option_C,can_terminate_after_archive,notes
+EC2,ragoh-staging-server t3.small on-demand Linux,"USD 0.0216/hour x 730 h (source: doit.com price page for eu-north-1, Dec 2026)",15.77,0.00,0.00,yes,"T3 'unlimited' CPU credits are the default: sustained high CPU adds USD 0.05 per vCPU-hour (AWS). Estimate assumes normal pilot load."
+EBS,root volume gp3 30 GB encrypted,"~USD 0.08-0.09 per GB-month gp3 (estimate; verify in AWS Pricing Calculator)",2.40-2.70,2.40-2.70,0.00,yes (after DB dump and photos copied),"Deleted with the instance (delete-on-termination default)."
+Public IPv4 / Elastic IP,ragoh-staging-ip,"USD 0.005 per hour for every public IPv4 address, attached or not (AWS, since Feb 2024)",3.65,3.65,0.00,yes,"Releasing it changes the hostname <ip>.sslip.io for any future redeploy."
+ECR,repository ragoh-api (up to 20 images kept),"USD 0.10 per GB-month storage (estimate); image size ~0.3 GB each (estimate)",0.50-0.70,0.50-0.70,0.00,yes,"Images can be rebuilt from source."
+S3,ragoh-staging-backups-568898409880,"~USD 0.023 per GB-month (estimate); 30 nightly dumps of a small database",<0.10,<0.10,<0.10 if kept,keep until archive copied,"Lifecycle deletes objects after 30 days — including manual copies in the same bucket."
+S3,ragoh-staging-deploy-568898409880,same,<0.01,<0.01,0.00,yes,"Re-created by the next deploy."
+S3,ragoh-staging-routing-568898409880,same; OSRM + PMTiles for FCT (size not verified),<0.05,<0.05,0.00,yes,"Re-buildable by the Routing data workflow."
+S3,ragoh-staging-media-568898409880,same (bucket unused by the app),0.00,0.00,0.00,yes,"Empty unless someone copied photos into it."
+S3,ragoh-tfstate-568898409880-eu-north-1 (versioned; CloudFormation bootstrap),same,<0.01,<0.01,<0.01,keep (tiny),"Needed to manage or destroy the Terraform resources; retained even if the stack is deleted."
+SSM Parameter Store,/ragoh/staging/* standard SecureString parameters,"Standard parameters: no charge (AWS default KMS key)",0.00,0.00,0.00,keep until exported; then optional,"Values needed to redeploy with the same secrets."
+Systems Manager / IAM / CloudFormation,ragoh-staging-server role & profile; ragoh-github-deploy role; ragoh-bootstrap stack; GitHub OIDC provider,no charge,0.00,0.00,0.00,keep (free; makes redeploy easy) or delete,"Deleting the deploy role disables GitHub deployments (safe when closed)."
+AWS Budgets,ragoh-monthly (created by hand per docs),"first 2 budgets free (AWS)",0.00,0.00,0.00,keep,"Useful alarm while anything is left running."
+Data transfer out,internet egress from the server,"first 100 GB/month free (AWS); pilot traffic far below",0.00,0.00,0.00,n/a,
+GitHub,repository Ragojerry/RAGOH (public); Actions; Releases,"free for public repositories (GitHub)",0.00,0.00,0.00,keep,"Actions minutes would be billed if the repository is made private beyond the free quota."
+Expo / Firebase,push notification projects (if created),"free tiers (verify in accounts)",0.00,0.00,0.00,keep accounts or delete,"Status [C]."
+sslip.io / Let's Encrypt / OpenStreetMap / jsDelivr / Docker Hub / Geofabrik / Protomaps,third-party free services,free,0.00,0.00,0.00,n/a,
+TOTAL (estimate),,,"~22-23","~7","< 0.20",,"Estimates from AWS list prices; replace with actual figures from AWS Billing (Cost Explorer) before deciding."

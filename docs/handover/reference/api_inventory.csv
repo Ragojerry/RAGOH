@@ -1,0 +1,109 @@
+module,method,path,source,function,summary,authentication,roles,notes,path_params,query_params,request_body,response_model,success_status
+admin areas,GET,/api/v1/admin-areas,backend/app/api/v1/areas.py:25,list_areas,,Bearer access token (JWT),any signed-in user,geographic/team scope applied,,"level, parent_id",,list,200
+admin areas,POST,/api/v1/admin-areas,backend/app/api/v1/areas.py:40,create_area,,Bearer access token (JWT),admin,,,,AdminAreaCreate,AdminAreaOut,201
+admin areas,POST,/api/v1/admin-areas/import,backend/app/api/v1/areas.py:61,import_areas,"GeoJSON FeatureCollection; each feature's properties need `code`, `name`, `level`",Bearer access token (JWT),admin,,,,"UploadFile, bool",ImportReport,200
+audit,GET,/api/v1/audit-logs,backend/app/api/v1/audit_logs.py:49,list_audit_logs,,Bearer access token (JWT),"admin, manager",,,"action, privacy_only, user_id, date_from, date_to, limit, offset",,AuditPage,200
+auth,POST,/api/v1/auth/login,backend/app/api/v1/auth.py:50,login,,none (public),,can also return 403 from checks inside the function,,,LoginIn,TokenOut,200
+auth,POST,/api/v1/auth/logout,backend/app/api/v1/auth.py:125,logout,,none (public),,,,,RefreshIn,,204
+auth,GET,/api/v1/auth/me,backend/app/api/v1/auth.py:136,me,,Bearer access token (JWT),any signed-in user,,,,,UserOut,200
+auth,POST,/api/v1/auth/refresh,backend/app/api/v1/auth.py:93,refresh,,none (public),,,,,RefreshIn,TokenOut,200
+campaigns,GET,/api/v1/campaigns,backend/app/api/v1/campaigns.py:16,list_campaigns,,Bearer access token (JWT),any signed-in user,,,,,list,200
+campaigns,POST,/api/v1/campaigns,backend/app/api/v1/campaigns.py:27,create_campaign,,Bearer access token (JWT),admin,,,,CampaignCreate,CampaignOut,201
+campaigns,GET,/api/v1/campaigns/config/defaults,backend/app/api/v1/campaigns.py:39,config_defaults,Built-in settings every campaign starts from (its config only stores changes).,Bearer access token (JWT),"admin, manager",,,,,dict,200
+campaigns,PATCH,/api/v1/campaigns/{campaign_id},backend/app/api/v1/campaigns.py:55,update_campaign,,Bearer access token (JWT),admin,,campaign_id,,CampaignUpdate,CampaignOut,200
+campaigns,GET,/api/v1/campaigns/{campaign_id}/config,backend/app/api/v1/campaigns.py:79,get_config,,Bearer access token (JWT),any signed-in user,,campaign_id,,,CampaignConfigOut,200
+campaigns,PUT,/api/v1/campaigns/{campaign_id}/config,backend/app/api/v1/campaigns.py:89,put_config,,Bearer access token (JWT),"admin, manager",can also return 403 from checks inside the function,campaign_id,,dict,CampaignConfigOut,200
+dashboard,GET,/api/v1/analytics/coverage,backend/app/api/v1/analytics.py:451,coverage,"Visited vs not-visited points per area, and which collectors were supervised.",Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,"date_from, date_to, level, campaign_id, team_id",,CoverageOut,200
+dashboard,GET,/api/v1/analytics/device-usage,backend/app/api/v1/analytics.py:575,device_usage,"Battery drain and mobile data per collector, from the phones' end-of-shift reports.",Bearer access token (JWT),"admin, manager, supervisor",,,"date_from, date_to, team_id",,DeviceUsageOut,200
+dashboard,GET,/api/v1/analytics/team,backend/app/api/v1/analytics.py:222,team_overview,,Bearer access token (JWT),"admin, manager, supervisor",,,"date_from, date_to, team_id",,TeamOverviewOut,200
+dashboard,GET,/api/v1/map/areas.geojson,backend/app/api/v1/analytics.py:87,areas_geojson,"Area boundaries at one level, simplified (~30 m) for the map.",Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,"level, tolerance",,dict,200
+dashboard,GET,/api/v1/map/points.geojson,backend/app/api/v1/analytics.py:128,points_geojson,"Visit points with their assignment status and collector, for colouring the map.",Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,"campaign_id, team_id, limit",,dict,200
+devices,GET,/api/v1/devices,backend/app/api/v1/devices.py:67,list_devices,,Bearer access token (JWT),"admin, manager, supervisor",,,,,list,200
+devices,POST,/api/v1/devices/status,backend/app/api/v1/devices.py:144,device_status,"No sign-in needed: a blocked phone's sessions are revoked, yet it must learn to wipe.",none (public),,,,,StatusIn,StatusOut,200
+devices,POST,/api/v1/devices/{device_id}/block,backend/app/api/v1/devices.py:100,block_device,,Bearer access token (JWT),"admin, manager, supervisor",,device_id,,BlockIn,DeviceOut,200
+devices,POST,/api/v1/devices/{device_id}/unblock,backend/app/api/v1/devices.py:125,unblock_device,,Bearer access token (JWT),"admin, manager, supervisor",,device_id,,,DeviceOut,200
+exports,GET,/api/v1/exports/{kind},backend/app/api/v1/exports.py:96,export,,Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,kind,"date_from, date_to, format, team_id, area_id, campaign_id",,,200
+flags,GET,/api/v1/backchecks,backend/app/api/v1/flags.py:611,list_backchecks,,Bearer access token (JWT),"admin, manager, supervisor",,,status_,,list,200
+flags,GET,/api/v1/flags,backend/app/api/v1/flags.py:230,list_flags,,Bearer access token (JWT),any signed-in user,,,"status_, severity, rule_id, collector_id, date_from, date_to, escalated, limit, offset",,FlagPage,200
+flags,GET,/api/v1/flags/{flag_id},backend/app/api/v1/flags.py:280,get_flag,,Bearer access token (JWT),any signed-in user,,flag_id,,,FlagOut,200
+flags,POST,/api/v1/flags/{flag_id}/actions,backend/app/api/v1/flags.py:286,act_on_flag,,Bearer access token (JWT),any signed-in user,can also return 403 from checks inside the function,flag_id,,ActionIn,FlagOut,200
+flags,GET,/api/v1/messages,backend/app/api/v1/flags.py:532,list_messages,,Bearer access token (JWT),any signed-in user,,,,,list,200
+flags,POST,/api/v1/messages,backend/app/api/v1/flags.py:539,send_message,,Bearer access token (JWT),any signed-in user,can also return 403 from checks inside the function,,,MessageIn,MessageOut,201
+flags,POST,/api/v1/messages/{message_id}/read,backend/app/api/v1/flags.py:600,mark_read,,Bearer access token (JWT),any signed-in user,,message_id,,,,204
+flags,GET,/api/v1/risk,backend/app/api/v1/flags.py:448,risk_list,"Collectors in scope for a day, highest risk first.",Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,day,,list,200
+form data,GET,/api/v1/api-tokens,backend/app/api/v1/form_data.py:427,list_tokens,,Bearer access token (JWT),"admin, manager, supervisor",,,,,list,200
+form data,POST,/api/v1/api-tokens,backend/app/api/v1/form_data.py:436,create_token,,Bearer access token (JWT),"admin, manager, supervisor",,,,TokenIn,TokenCreated,201
+form data,DELETE,/api/v1/api-tokens/{token_id},backend/app/api/v1/form_data.py:454,revoke_token,,Bearer access token (JWT),"admin, manager, supervisor",,token_id,,,,204
+form data,GET,/api/v1/feeds/forms,backend/app/api/v1/form_data.py:501,feed_forms,"Forms you can pull, with their feed paths.","Data token (rgh_…) via ?token=, Basic or Bearer","admin, manager, supervisor",,,,,list,200
+form data,GET,/api/v1/feeds/forms/{form_id}.csv,backend/app/api/v1/form_data.py:514,feed_form_csv,,"Data token (rgh_…) via ?token=, Basic or Bearer","admin, manager, supervisor",,form_id,"labels, date_from, date_to, team_id, collector_id, filters",,,200
+form data,GET,/api/v1/feeds/forms/{form_id}.json,backend/app/api/v1/form_data.py:528,feed_form_json,,"Data token (rgh_…) via ?token=, Basic or Bearer","admin, manager, supervisor",,form_id,"labels, date_from, date_to, team_id, collector_id, filters",,list,200
+form data,GET,/api/v1/feeds/kpis.csv,backend/app/api/v1/form_data.py:561,feed_kpis_csv,"One row per KPI and group (breakdown), plus an 'All' row per KPI.","Data token (rgh_…) via ?token=, Basic or Bearer","admin, manager, supervisor",,,"campaign_id, date_from, date_to, team_id, collector_id, filters",,,200
+form data,GET,/api/v1/feeds/kpis.json,backend/app/api/v1/form_data.py:554,feed_kpis,,"Data token (rgh_…) via ?token=, Basic or Bearer","admin, manager, supervisor",,,"campaign_id, date_from, date_to, team_id, collector_id, filters",,list,200
+form data,GET,/api/v1/form-data/forms,backend/app/api/v1/form_data.py:98,list_forms,,Bearer access token (JWT),"admin, manager, supervisor",,,campaign_id,,list,200
+form data,GET,/api/v1/form-data/{form_id}/export,backend/app/api/v1/form_data.py:209,export_form,,Bearer access token (JWT),"admin, manager, supervisor",,form_id,"format, labels, date_from, date_to, team_id, collector_id, filters",,,200
+form data,GET,/api/v1/form-data/{form_id}/fields,backend/app/api/v1/form_data.py:125,form_fields,,Bearer access token (JWT),"admin, manager, supervisor",,form_id,,,dict,200
+form data,GET,/api/v1/form-data/{form_id}/submissions,backend/app/api/v1/form_data.py:140,form_submissions,,Bearer access token (JWT),"admin, manager, supervisor",,form_id,"q, offset, limit, date_from, date_to, team_id, collector_id, filters",,dict,200
+form data,GET,/api/v1/form-data/{form_id}/summary,backend/app/api/v1/form_data.py:131,form_summary,,Bearer access token (JWT),"admin, manager, supervisor",,form_id,"date_from, date_to, team_id, collector_id, filters",,dict,200
+form data,GET,/api/v1/kpis,backend/app/api/v1/form_data.py:289,list_kpis,,Bearer access token (JWT),"admin, manager, supervisor",,,campaign_id,,list,200
+form data,POST,/api/v1/kpis,backend/app/api/v1/form_data.py:294,create_kpi,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,,,KpiIn,KpiOut,201
+form data,POST,/api/v1/kpis/preview,backend/app/api/v1/form_data.py:391,kpi_preview,"Value of a KPI that is not saved yet, while it is being built.",Bearer access token (JWT),"admin, manager, supervisor",,,"date_from, date_to, team_id, collector_id, filters",KpiIn,dict,200
+form data,GET,/api/v1/kpis/values,backend/app/api/v1/form_data.py:384,kpi_values,,Bearer access token (JWT),"admin, manager, supervisor",,,"campaign_id, date_from, date_to, team_id, collector_id, filters",,list,200
+form data,DELETE,/api/v1/kpis/{kpi_id},backend/app/api/v1/form_data.py:340,delete_kpi,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,kpi_id,,,,204
+form data,PUT,/api/v1/kpis/{kpi_id},backend/app/api/v1/form_data.py:324,update_kpi,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,kpi_id,,KpiIn,KpiOut,200
+forms,GET,/api/v1/forms,backend/app/api/v1/forms.py:134,list_forms,,Bearer access token (JWT),"admin, manager, supervisor",,,campaign_id,,list,200
+forms,POST,/api/v1/forms,backend/app/api/v1/forms.py:97,upload_form,Upload an XLSForm (.xlsx). Re-uploading with a higher version publishes a new version.,Bearer access token (JWT),"admin, manager",,,,"UploadFile, UUID, FormKind",FormVersionOut,201
+forms,GET,/api/v1/forms/all,backend/app/api/v1/forms.py:158,list_all_forms,"Every form (active or not) with its version history, for the admin screens.",Bearer access token (JWT),"admin, manager",,,campaign_id,,list,200
+forms,POST,/api/v1/forms/check,backend/app/api/v1/forms.py:194,check_form,"Compile an XLSForm and show what would be published, without saving anything.",Bearer access token (JWT),"admin, manager",,,,"UploadFile, UUID",FormCheckOut,200
+forms,GET,/api/v1/forms/versions/{version_id},backend/app/api/v1/forms.py:239,get_version,,Bearer access token (JWT),"admin, manager, supervisor",,version_id,,,FormVersionOut,200
+forms,GET,/api/v1/forms/versions/{version_id}/xlsform,backend/app/api/v1/forms.py:269,download_xlsform,,Bearer access token (JWT),"admin, manager, supervisor",,version_id,,,,200
+forms,PATCH,/api/v1/forms/{form_id},backend/app/api/v1/forms.py:252,update_form,Switch a form off (phones stop offering it at their next sync) or back on.,Bearer access token (JWT),"admin, manager",,form_id,,FormUpdate,FormOut,200
+integrations,GET,/api/v1/integrations,backend/app/api/v1/integrations.py:48,list_integrations,,Bearer access token (JWT),admin,,,,,list,200
+integrations,GET,/api/v1/integrations/dhis2/preview,backend/app/api/v1/integrations.py:109,dhis2_preview,"What would be sent for one day — for the mapped areas, or all LGAs if none are mapped yet.",Bearer access token (JWT),admin,,,"campaign_id, day",,list,200
+integrations,POST,/api/v1/integrations/{name}/run,backend/app/api/v1/integrations.py:80,run_now,,Bearer access token (JWT),admin,,name,campaign_id,,list,200
+live,POST,/api/v1/assignments/reassign,backend/app/api/v1/live.py:447,reassign,Move open points to another collector of the same team.,Bearer access token (JWT),"admin, manager, supervisor",,,,ReassignIn,ReassignOut,200
+live,POST,/api/v1/devices/push-token,backend/app/api/v1/live.py:519,register_push_token,,Bearer access token (JWT),any signed-in user,,,,PushTokenIn,,204
+live,POST,/api/v1/heartbeat,backend/app/api/v1/live.py:87,heartbeat,,Bearer access token (JWT),any signed-in user,,,,HeartbeatIn,HeartbeatOut,200
+live,GET,/api/v1/me/relay-key,backend/app/api/v1/live.py:546,relay_key,Created on first request and stable afterwards (bundles sealed offline stay valid).,Bearer access token (JWT),any signed-in user,,,,,RelayKeyOut,200
+live,GET,/api/v1/team/assignments,backend/app/api/v1/live.py:407,team_assignments,,Bearer access token (JWT),"admin, manager, supervisor",,,"collector_id, open_only",,list,200
+live,GET,/api/v1/team/live,backend/app/api/v1/live.py:210,team_live,,Bearer access token (JWT),"admin, manager, supervisor",,,team_id,,TeamLiveOut,200
+routing,GET,/api/v1/map/style.json,backend/app/api/v1/routes.py:194,map_style,MapLibre style for the self-hosted FCT map (used online and for offline downloads).,none (public),,,,,,dict,200
+routing,GET,/api/v1/routes/between,backend/app/api/v1/routes.py:228,route_between,Walking route between two positions (a supervisor going to a collector).,Bearer access token (JWT),any signed-in user,,,"lat, lon, to_lat, to_lon",,RouteOut,200
+routing,POST,/api/v1/routes/day-plan,backend/app/api/v1/routes.py:101,day_plan,,Bearer access token (JWT),any signed-in user,,,,DayPlanIn,DayPlanOut,200
+routing,GET,/api/v1/routes/to,backend/app/api/v1/routes.py:73,walking_route,,Bearer access token (JWT),any signed-in user,,,"visit_point_id, lat, lon",,RouteOut,200
+sync,POST,/api/v1/submissions/{submission_id}/media,backend/app/api/v1/sync.py:709,upload_media,,Bearer access token (JWT),any signed-in user,,submission_id,,"UploadFile, str",MediaOut,200
+sync,GET,/api/v1/sync/pull,backend/app/api/v1/sync.py:157,pull,Full snapshot. Sends an ETag; a phone that sends it back gets 304 when nothing,Bearer access token (JWT),any signed-in user,,,,,SyncPullOut,200
+sync,POST,/api/v1/sync/push,backend/app/api/v1/sync.py:571,push,,Bearer access token (JWT),any signed-in user,,,,SyncPushIn,SyncPushOut,200
+system,GET,/health,backend/app/main.py,health,Liveness (DB ping) / build version,none (public),,,,,,,200
+system,GET,/version,backend/app/main.py,version,Liveness (DB ping) / build version,none (public),,,,,,,200
+teams,GET,/api/v1/teams,backend/app/api/v1/teams.py:45,list_teams,,Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,campaign_id,,list,200
+teams,POST,/api/v1/teams,backend/app/api/v1/teams.py:58,create_team,,Bearer access token (JWT),"admin, manager",,,,TeamCreate,TeamOut,201
+teams,GET,/api/v1/teams/{team_id},backend/app/api/v1/teams.py:74,get_team,,Bearer access token (JWT),"admin, manager, supervisor",,team_id,,,TeamOut,200
+teams,PATCH,/api/v1/teams/{team_id},backend/app/api/v1/teams.py:79,update_team,,Bearer access token (JWT),"admin, manager",,team_id,,TeamUpdate,TeamOut,200
+teams,POST,/api/v1/teams/{team_id}/members,backend/app/api/v1/teams.py:113,add_member,,Bearer access token (JWT),"admin, manager",,team_id,,TeamMemberIn,TeamMemberOut,201
+teams,DELETE,/api/v1/teams/{team_id}/members/{user_id},backend/app/api/v1/teams.py:160,remove_member,,Bearer access token (JWT),"admin, manager",,"team_id, user_id",,,,204
+tracking,GET,/api/v1/collectors/{user_id}/day,backend/app/api/v1/collectors.py:55,collector_day,,Bearer access token (JWT),any signed-in user,,user_id,day,,CollectorDayOut,200
+tracking,POST,/api/v1/collectors/{user_id}/day/recompute,backend/app/api/v1/collectors.py:185,recompute_day,,Bearer access token (JWT),"admin, manager",,user_id,day,,DaySummaryOut,200
+tracking,POST,/api/v1/me/consent,backend/app/api/v1/collectors.py:195,record_consent,,Bearer access token (JWT),any signed-in user,,,,ConsentIn,,204
+tracking,GET,/api/v1/me/privacy,backend/app/api/v1/collectors.py:211,my_privacy,"The privacy notice for the user's campaign, and whether they accepted this version.",Bearer access token (JWT),any signed-in user,,,,,PrivacyOut,200
+users,GET,/api/v1/users,backend/app/api/v1/users.py:83,list_users,,Bearer access token (JWT),"admin, manager, supervisor",,,role,,list,200
+users,POST,/api/v1/users,backend/app/api/v1/users.py:91,create_user,,Bearer access token (JWT),"admin, manager",geographic/team scope applied,,,UserCreate,UserOut,201
+users,GET,/api/v1/users/{user_id},backend/app/api/v1/users.py:134,get_user,,Bearer access token (JWT),"admin, manager, supervisor",,user_id,,,UserOut,200
+users,PATCH,/api/v1/users/{user_id},backend/app/api/v1/users.py:139,update_user,,Bearer access token (JWT),"admin, manager",,user_id,,UserUpdate,UserOut,200
+users,POST,/api/v1/users/{user_id}/reset-password,backend/app/api/v1/users.py:165,reset_password,,Bearer access token (JWT),"admin, manager",,user_id,,PasswordReset,,204
+visit points,GET,/api/v1/me/assignments,backend/app/api/v1/visit_points.py:206,my_assignments,,Bearer access token (JWT),any signed-in user,,,planned_date,,list,200
+visit points,GET,/api/v1/visit-points,backend/app/api/v1/visit_points.py:68,list_points,,Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,"campaign_id, admin_area_id, type, bbox, limit, offset",,VisitPointPage,200
+visit points,POST,/api/v1/visit-points,backend/app/api/v1/visit_points.py:308,create_point,"Add one visit point (e.g. clicked on the map), optionally giving it to a collector.",Bearer access token (JWT),"admin, manager",,,,PointIn,VisitPointOut,201
+visit points,POST,/api/v1/visit-points/delete,backend/app/api/v1/visit_points.py:390,delete_points,Remove points. Points a collector is visiting right now stay. Visits already made are,Bearer access token (JWT),"admin, manager",geographic/team scope applied,,,PointsDeleteIn,PointsDeleteOut,200
+visit points,POST,/api/v1/visit-points/import,backend/app/api/v1/visit_points.py:166,import_points,"Upload CSV, XLSX or GeoJSON. With dry_run=true nothing is saved; you get the report only.",Bearer access token (JWT),"admin, manager",,,,"UploadFile, UUID, bool",ImportReport,200
+visit points,GET,/api/v1/visit-points/template.xlsx,backend/app/api/v1/visit_points.py:120,points_template,An Excel template for uploading visit points.,Bearer access token (JWT),"admin, manager, supervisor",,,,,,200
+visit points,GET,/api/v1/visit-points/{point_id},backend/app/api/v1/visit_points.py:158,get_point,,Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,point_id,,,VisitPointOut,200
+visit points,PATCH,/api/v1/visit-points/{point_id},backend/app/api/v1/visit_points.py:358,update_point,,Bearer access token (JWT),"admin, manager",,point_id,,PointPatch,VisitPointOut,200
+work areas,POST,/api/v1/assignments/bulk,backend/app/api/v1/work_areas.py:565,bulk_assign,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,,,BulkAssignIn,AssignResult,200
+work areas,GET,/api/v1/assignments/overview,backend/app/api/v1/work_areas.py:530,overview,"Who has each visible point (visits only, newest per point).",Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,campaign_id,,list,200
+work areas,POST,/api/v1/assignments/unassign,backend/app/api/v1/work_areas.py:606,bulk_unassign,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,,,UnassignIn,UnassignOut,200
+work areas,GET,/api/v1/work-areas,backend/app/api/v1/work_areas.py:232,list_areas,,Bearer access token (JWT),"admin, manager, supervisor",geographic/team scope applied,,"campaign_id, collector_id, include_inactive",,list,200
+work areas,POST,/api/v1/work-areas,backend/app/api/v1/work_areas.py:263,create_area,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,,,WorkAreaIn,WorkAreaSaved,201
+work areas,POST,/api/v1/work-areas/import,backend/app/api/v1/work_areas.py:405,import_areas,One work area per polygon feature. Its collector comes from a column (username) or,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,,,"UploadFile, UUID, str | None, str | None, uuid.UUID | None, bool, bool, bool, bool",ImportOut,200
+work areas,DELETE,/api/v1/work-areas/{area_id},backend/app/api/v1/work_areas.py:346,delete_area,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,area_id,,,,204
+work areas,PATCH,/api/v1/work-areas/{area_id},backend/app/api/v1/work_areas.py:317,update_area,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,area_id,,WorkAreaPatch,WorkAreaOut,200
+work areas,POST,/api/v1/work-areas/{area_id}/assign-points,backend/app/api/v1/work_areas.py:362,assign_area_points,,Bearer access token (JWT),"admin, manager, supervisor",can also return 403 from checks inside the function,area_id,,AreaPointsIn,AssignResult,200

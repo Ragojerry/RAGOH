@@ -1,0 +1,352 @@
+table,column,type,required,default,keys_relationships,description,example_demo_value
+admin_areas,id,UUID,yes,,PK,Primary key (UUID).,45b830fd-4d7b-4d05-96ea-ede00440723f
+admin_areas,parent_id,UUID,no,,→ admin_areas.id,Parent area (null for the top level).,45b830fd-4d7b-4d05-96ea-ede00440723f
+admin_areas,level,VARCHAR(10),yes,,,country | state | lga | ward | settlement.,country
+admin_areas,name,VARCHAR(200),yes,,,Area name.,Nigeria
+admin_areas,code,VARCHAR(64),yes,,"unique, indexed",Unique area code (used in imports and to map to DHIS2 org units).,NG
+admin_areas,path,TEXT,yes,,indexed,"Materialised path of ancestor ids (""/<root>/…/<self>/""); ""inside my scope"" is a prefix match.",/45b830fd-4d7b-4d05-96ea-ede00440723f/
+admin_areas,geom,"geometry(MULTIPOLYGON,4326)",no,,indexed,"Boundary polygon(s), WGS84 (SRID 4326). Optional.","MULTIPOLYGON(((6.75 8.4,7.62 8.4,7.62 9.45,6.75 9.45,6.75…"
+admin_areas,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+admin_areas,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:42.324593+00
+api_tokens,id,UUID,yes,,PK,Primary key (UUID).,bcef6831-2c92-45df-a755-6994a84e7301
+api_tokens,user_id,UUID,yes,,"→ users.id (on delete CASCADE), indexed",Token owner (the token reads what this user can see).,5bbfb325-3e19-40a5-b7ca-f66447406afd
+api_tokens,name,VARCHAR(100),yes,,,What it is for (e.g. Power BI).,Power BI
+api_tokens,prefix,VARCHAR(12),yes,,,"First characters, to recognise it.",rgh_agHk60
+api_tokens,token_hash,VARCHAR(128),yes,,"unique, indexed",SHA-256 of the token. Secret.,
+api_tokens,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-12-10 10:39:39.58658+00
+api_tokens,expires_at,TIMESTAMP,no,,,Expiry (default one year).,2027-12-10 10:39:39.587853+00
+api_tokens,last_used_at,TIMESTAMP,no,,,Last use (updated at most every 5 minutes).,2026-12-10 10:39:40.794958+00
+api_tokens,revoked_at,TIMESTAMP,no,,,When it was switched off.,
+app_config,key,VARCHAR(100),yes,,PK,Setting name.,
+app_config,value,JSONB,yes,,,Setting value (JSON).,
+assignments,id,UUID,yes,,PK,Primary key (UUID).,11d89f3c-c116-47c7-80f2-18d4930c0270
+assignments,visit_point_id,UUID,yes,,"→ visit_points.id, indexed",The point to visit.,3635f542-6cf9-4227-9f01-a411afbb90d9
+assignments,collector_id,UUID,yes,,"→ users.id, indexed",The collector.,673247ee-082d-4dff-b17d-2aaabfb56530
+assignments,planned_date,DATE,no,,indexed,Day the visit is planned (optional).,
+assignments,status,VARCHAR(11),yes,,indexed,pending | en_route | arrived | in_progress | completed | not_found | refused | skipped.,pending
+assignments,status_reason,TEXT,no,,,Reason given with not found / refused / skipped.,Reassigned
+assignments,status_changed_at,TIMESTAMP,no,,,When the status last changed.,2026-11-27 07:50:56.239325+00
+assignments,assigned_by,UUID,no,,→ users.id,Who assigned it.,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+assignments,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+assignments,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:42.324593+00
+assignments,kind,VARCHAR(9),yes,'visit'::assignment_kind,,visit | backcheck.,visit
+assignments,note,TEXT,no,,,Note shown to the collector.,
+audit_logs,id,UUID,yes,,PK,Primary key (UUID).,7ff8e96d-f3a6-4e37-8378-72b988fab777
+audit_logs,actor_id,UUID,no,,indexed,Who did it (null for the system).,673247ee-082d-4dff-b17d-2aaabfb56530
+audit_logs,action,VARCHAR(80),yes,,indexed,"What (login, export, view_track, user_update…).",login
+audit_logs,entity,VARCHAR(80),no,,,Kind of thing affected.,user
+audit_logs,entity_id,VARCHAR(80),no,,,Its id.,673247ee-082d-4dff-b17d-2aaabfb56530
+audit_logs,details,JSONB,yes,,,Details (JSON).,
+audit_logs,ip,VARCHAR(64),no,,,Client IP address (personal data).,
+audit_logs,created_at,TIMESTAMP,yes,now(),indexed,When the row was created (server time).,2026-11-27 14:49:56.179919+00
+backchecks,id,UUID,yes,,PK,Primary key (UUID).,
+backchecks,visit_point_id,UUID,yes,,→ visit_points.id,Point to re-check.,
+backchecks,original_submission_id,UUID,no,,→ submissions.id,Submission being checked.,
+backchecks,original_collector_id,UUID,yes,,→ users.id,Who did the original visit.,
+backchecks,assigned_to,UUID,yes,,"→ users.id, indexed",Who does the back-check.,
+backchecks,requested_by,UUID,yes,,→ users.id,Who asked for it.,
+backchecks,flag_id,UUID,no,,→ flags.id,Flag that led to it (optional).,
+backchecks,assignment_id,UUID,yes,,→ assignments.id,Back-check assignment.,
+backchecks,status,VARCHAR(9),yes,,,assigned | completed | cancelled.,
+backchecks,backcheck_submission_id,UUID,no,,→ submissions.id,The back-check form.,
+backchecks,match,JSONB,yes,,,Comparison of answers with the original.,
+backchecks,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,
+backchecks,completed_at,TIMESTAMP,no,,,When done.,
+campaigns,id,UUID,yes,,PK,Primary key (UUID).,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+campaigns,organisation_id,UUID,yes,,→ organisations.id,Reference to organisations.,ce1d401f-cfb2-4cd2-a116-2cdea8caac2a
+campaigns,name,VARCHAR(200),yes,,,Project name.,FCT Pilot Survey
+campaigns,type,VARCHAR(50),yes,,,"Free text project type (survey, SMC, ITN, RI, other).",survey
+campaigns,start_date,DATE,no,,,First day of the project.,
+campaigns,end_date,DATE,no,,,Last day of the project.,
+campaigns,work_start_time,TIME,no,,,Normal start of the working day (local time).,
+campaigns,work_end_time,TIME,no,,,Normal end of the working day (local time).,
+campaigns,timezone,VARCHAR(64),yes,,,IANA time zone for local dates (default Africa/Lagos).,Africa/Lagos
+campaigns,config,JSONB,yes,,,Overrides of the default settings (backend/app/core/defaults.py); only changed keys are stored.,"{""tracking"": {""moving_interval_s"": 15}, ""integrations"": {…"
+campaigns,is_active,BOOLEAN,yes,,,Inactive projects are hidden from phones.,true
+campaigns,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+campaigns,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-12-07 14:13:21.115375+00
+collector_day_summaries,user_id,UUID,yes,,"PK, → users.id",Collector.,29a7c24e-a6f5-4158-a203-e0213df81b97
+collector_day_summaries,local_date,DATE,yes,,PK,Local day.,2026-12-08
+collector_day_summaries,distance_m,DOUBLE PRECISION,yes,,,Distance travelled (good-quality points only).,0
+collector_day_summaries,n_gps_points,INTEGER,yes,,,GPS points recorded.,0
+collector_day_summaries,n_mock_points,INTEGER,yes,,,Points flagged as mock location.,0
+collector_day_summaries,n_stops,INTEGER,yes,,,Stops.,0
+collector_day_summaries,n_stops_at_points,INTEGER,yes,,,Stops at assigned points.,0
+collector_day_summaries,total_dwell_s,INTEGER,yes,,,Total time in stops.,0
+collector_day_summaries,median_dwell_s,INTEGER,yes,,,Median stop length.,0
+collector_day_summaries,moving_s,INTEGER,yes,,,Time moving.,0
+collector_day_summaries,stationary_s,INTEGER,yes,,,Time stationary.,0
+collector_day_summaries,n_gaps,INTEGER,yes,,,Tracking gaps.,0
+collector_day_summaries,gap_s,INTEGER,yes,,,Total gap time.,0
+collector_day_summaries,first_activity,TIMESTAMP,no,,,First activity of the day.,2026-12-08 06:32:51.157027+00
+collector_day_summaries,last_activity,TIMESTAMP,no,,,Last activity of the day.,2026-12-08 08:31:34.98904+00
+collector_day_summaries,assigned,INTEGER,yes,,,Points assigned for the day.,0
+collector_day_summaries,completed,INTEGER,yes,,,Points completed.,0
+collector_day_summaries,n_submissions,INTEGER,yes,,,Submissions.,0
+collector_day_summaries,computed_at,TIMESTAMP,yes,now(),,Last recomputation.,2026-12-08 08:42:33.669677+00
+collector_day_summaries,risk_score,INTEGER,yes,0,,"0–100 from the day's flags (weights low 1, medium 3, high 8).",0
+collector_day_summaries,risk_breakdown,JSONB,yes,'{}'::jsonb,,Flags behind the score.,{}
+consents,id,UUID,yes,,PK,Primary key (UUID).,
+consents,user_id,UUID,yes,,"→ users.id, indexed",Who accepted.,
+consents,notice_version,VARCHAR(20),yes,,,Privacy notice version accepted.,
+consents,accepted_at,TIMESTAMP,yes,now(),,When.,
+device_events,id,UUID,yes,,PK,Created on the phone.,7d6d14b9-50d8-4545-850a-6b9a240260a4
+device_events,user_id,UUID,yes,,"→ users.id, indexed",User.,673247ee-082d-4dff-b17d-2aaabfb56530
+device_events,shift_id,UUID,no,,,Shift.,
+device_events,device_id,UUID,no,,,Phone.,270b2bef-7f9f-406f-8745-7fb78d022283
+device_events,type,VARCHAR(40),yes,,,"Event type, e.g. gps_off, mock_location, tracking_started, tracking_restarted, tracking_error, no_permission, shift_summary, shift_usage, app_error, work_area_enter, work_area_leave.",shift_summary
+device_events,occurred_at,TIMESTAMP,yes,,indexed,When it happened (phone time).,2026-11-27 15:58:48.808811+00
+device_events,details,JSONB,yes,,,Event details (JSON).,
+device_events,received_at,TIMESTAMP,yes,now(),,When the server received it.,2026-11-27 15:58:49.206406+00
+devices,id,UUID,yes,,PK,Primary key (UUID).,93771f53-f7ac-455f-b4cd-9eff8e55ec76
+devices,user_id,UUID,no,,"→ users.id, indexed",User last signed in on this phone.,673247ee-082d-4dff-b17d-2aaabfb56530
+devices,model,VARCHAR(120),no,,,Phone model.,Simulator
+devices,android_version,VARCHAR(20),no,,,Android version.,13
+devices,app_version,VARCHAR(20),no,,,RAGOH app version.,sim
+devices,push_token,TEXT,no,,,Expo push token for notifications. Secret-like.,
+devices,is_blocked,BOOLEAN,yes,,,Blocked phones are signed out and refused.,false
+devices,last_seen_at,TIMESTAMP,no,,,Last time the phone contacted the server.,2026-11-27 14:49:57.855613+00
+devices,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:56.431095+00
+devices,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:57.829843+00
+devices,blocked_at,TIMESTAMP,no,,,When it was blocked.,2026-11-27 15:59:28.956807+00
+devices,blocked_by,UUID,no,,,Who blocked it (user id).,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+devices,block_reason,VARCHAR(300),no,,,Why it was blocked.,Reported stolen at Wuse market
+devices,wipe_requested,BOOLEAN,yes,false,,Phone should erase its local data at next contact.,false
+devices,wiped_at,TIMESTAMP,no,,,When the phone confirmed it erased itself.,
+flag_actions,id,UUID,yes,,PK,Primary key (UUID).,b034c2ed-f172-44bd-b87f-5a59eb6c5817
+flag_actions,flag_id,UUID,yes,,"→ flags.id (on delete CASCADE), indexed",The flag.,5294e5f2-437d-4341-9713-065ffcad7703
+flag_actions,actor_id,UUID,no,,→ users.id,Who acted.,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+flag_actions,action,VARCHAR(30),yes,,,acknowledge | note | call | message | request_explanation | revisit | backcheck | escalate | resolve | dismiss | reopen | reply.,acknowledge
+flag_actions,comment,TEXT,no,,,Comment.,Spoke to the collector; revisit done by supervisor.
+flag_actions,data,JSONB,yes,,,Extra details (JSON).,
+flag_actions,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:53:57.403955+00
+flags,id,UUID,yes,,PK,Primary key (UUID).,8d8aef83-a11a-4622-b932-aba8aa29d947
+flags,rule_id,VARCHAR(10),yes,,"unique, indexed","Rule that raised it (R1–R15, S1, S2…).",R1
+flags,campaign_id,UUID,no,,→ campaigns.id,Project.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+flags,collector_id,UUID,yes,,"→ users.id, unique, indexed",Collector concerned.,dc4df898-8fe2-42e0-808a-6920de3f0323
+flags,local_date,DATE,yes,,"unique, indexed",Day concerned.,2026-11-27
+flags,subject_type,VARCHAR(30),yes,,"unique, indexed",day | submission | assignment | stop | gap | flag.,submission
+flags,subject_id,VARCHAR(80),yes,,"unique, indexed",Id of the subject.,cf0eb636-09de-483d-8ecd-b91fffede442
+flags,severity,VARCHAR(6),yes,,indexed,low | medium | high.,high
+flags,title,VARCHAR(200),yes,,,Short description.,Survey filled away from the visit point
+flags,details,JSONB,yes,,,Evidence (JSON).,
+flags,status,VARCHAR(12),yes,,indexed,new | acknowledged | under_review | resolved | dismissed.,new
+flags,escalated,BOOLEAN,yes,,,Escalated to a manager.,false
+flags,collector_visible,BOOLEAN,yes,,,Shown to the collector (asked to explain).,false
+flags,resolution_comment,TEXT,no,,,Comment when resolved or dismissed.,Spoke to the collector; revisit done by supervisor.
+flags,resolved_by,UUID,no,,→ users.id,Who resolved it.,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+flags,resolved_at,TIMESTAMP,no,,,When.,2026-11-27 14:53:57.650984+00
+flags,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:58.485707+00
+flags,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:58.485707+00
+form_versions,id,UUID,yes,,PK,Primary key (UUID).,65d62aa7-21f7-42b1-a492-0ed3a0300131
+form_versions,form_id,UUID,yes,,"→ forms.id (on delete CASCADE), unique, indexed",The form.,34badd03-a96f-4e07-95e3-32ea8c72017b
+form_versions,version,VARCHAR(50),yes,,"unique, indexed",Version string from the XLSForm settings sheet.,2026112601
+form_versions,schema,JSONB,yes,,,"Compiled form (questions, choices, logic) as JSON, rendered by the phone's form engine.","{""title"": ""Household survey"", ""fields"": [{""name"": ""intro""…"
+form_versions,xlsform,BYTEA,yes,,,The original uploaded .xlsx file.,\x504b0304140000000800357e7b5d46c74d4897000000cd000000100…
+form_versions,published_by,UUID,no,,→ users.id,Who published it.,
+form_versions,published_at,TIMESTAMP,yes,now(),,When it was published.,2026-11-27 14:49:42.324593+00
+forms,id,UUID,yes,,PK,Primary key (UUID).,34badd03-a96f-4e07-95e3-32ea8c72017b
+forms,campaign_id,UUID,yes,,"→ campaigns.id, unique, indexed",Project.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+forms,id_string,VARCHAR(100),yes,,"unique, indexed",The XLSForm form_id (settings sheet); unique within the project.,ragoh_household_survey
+forms,name,VARCHAR(200),yes,,,Form title.,Household survey
+forms,kind,VARCHAR(11),yes,,,survey | supervision | backcheck.,survey
+forms,is_active,BOOLEAN,yes,,,Inactive forms are not sent to phones.,true
+forms,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+forms,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:42.324593+00
+gps_points,id,UUID,yes,,PK,Created on the phone.,a06a8585-91c5-419d-a2bb-083654fc8a67
+gps_points,recorded_at,TIMESTAMP,yes,,PK,"Time of the fix (part of the primary key, partition key).",2026-11-27 07:30:00+00
+gps_points,user_id,UUID,yes,,indexed,Collector.,673247ee-082d-4dff-b17d-2aaabfb56530
+gps_points,shift_id,UUID,no,,,Shift.,2b76507d-ffa5-4b78-9471-e67b88bd33ae
+gps_points,device_id,UUID,no,,,Phone.,93771f53-f7ac-455f-b4cd-9eff8e55ec76
+gps_points,geom,"geometry(POINT,4326)",yes,,,"Position, WGS84 point.",POINT(7.491149658883963 9.0160973413427)
+gps_points,accuracy_m,DOUBLE PRECISION,no,,,Reported accuracy (metres).,6.5
+gps_points,altitude_m,DOUBLE PRECISION,no,,,Altitude.,
+gps_points,speed_mps,DOUBLE PRECISION,no,,,Speed (m/s).,0
+gps_points,bearing,DOUBLE PRECISION,no,,,Heading (degrees).,
+gps_points,battery_pct,INTEGER,no,,,Battery level.,80
+gps_points,is_mock,BOOLEAN,yes,,,The phone reported a mock (fake) location.,false
+gps_points,provider,VARCHAR(20),no,,,Location provider.,
+gps_points,network_type,VARCHAR(20),no,,,Network type at the time.,
+gps_points,received_at,TIMESTAMP,yes,now(),,When the server received it.,2026-11-27 14:49:56.431095+00
+heartbeats,user_id,UUID,yes,,"PK, → users.id (on delete CASCADE)",User.,673247ee-082d-4dff-b17d-2aaabfb56530
+heartbeats,device_id,UUID,no,,,Phone.,dd340e6d-6304-47ad-946f-eb34b491dc84
+heartbeats,recorded_at,TIMESTAMP,yes,,,Phone time of the ping.,2026-12-08 08:42:51.157027+00
+heartbeats,received_at,TIMESTAMP,yes,now(),,Server time.,2026-12-08 08:42:51.768657+00
+heartbeats,geom,"geometry(POINT,4326)",no,,,"Position, WGS84 point.",POINT(7.464905236297353 9.031586088243488)
+heartbeats,accuracy_m,DOUBLE PRECISION,no,,,Accuracy.,9
+heartbeats,battery_pct,INTEGER,no,,,Battery.,71
+heartbeats,shift_active,BOOLEAN,yes,,,On shift.,true
+heartbeats,pending_count,INTEGER,yes,,,Records waiting to sync on the phone.,0
+heartbeats,app_version,VARCHAR(20),no,,,App version.,1.0.0
+integration_states,name,VARCHAR(40),yes,,PK,elasticsearch | dhis2 | digit.,elasticsearch
+integration_states,campaign_id,UUID,yes,,"PK, → campaigns.id (on delete CASCADE)",Project.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+integration_states,cursor,JSONB,yes,'{}'::jsonb,,Where the connector got to (JSON).,{}
+integration_states,last_run_at,TIMESTAMP,no,,,Last run.,2026-11-27 19:26:52.625217+00
+integration_states,last_ok_at,TIMESTAMP,no,,,Last successful run.,
+integration_states,last_status,VARCHAR(20),no,,,ok | error | skipped.,error
+integration_states,last_error,TEXT,no,,,Last error message.,[Errno 104] Connection reset by peer
+integration_states,last_stats,JSONB,yes,'{}'::jsonb,,Counts from the last run.,{}
+kpis,id,UUID,yes,,PK,Primary key (UUID).,b0544334-8f51-4500-a6d7-ae7fd4333a8f
+kpis,campaign_id,UUID,yes,,"→ campaigns.id, indexed",Project.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+kpis,form_id,UUID,yes,,→ forms.id (on delete CASCADE),Form the KPI is calculated on.,34badd03-a96f-4e07-95e3-32ea8c72017b
+kpis,name,VARCHAR(200),yes,,,KPI name.,Households with a net
+kpis,description,TEXT,no,,,How it is defined.,
+kpis,agg,VARCHAR(20),yes,,,count | percent | sum | avg | median | min | max | distinct.,percent
+kpis,field,VARCHAR(200),no,,,Question (or meta column) calculated on; empty for count and percent.,
+kpis,filters,JSONB,yes,'[]'::jsonb,,"Conditions limiting the submissions ([{field, op, value}]).",[]
+kpis,numerator,JSONB,yes,'[]'::jsonb,,Conditions for submissions that count towards a percentage.,"[{""op"": ""eq"", ""field"": ""has_net"", ""value"": ""yes""}]"
+kpis,target,DOUBLE PRECISION,no,,,Target value (optional).,80
+kpis,higher_is_better,BOOLEAN,yes,true,,True when meeting the target means at or above it.,true
+kpis,unit,VARCHAR(20),no,,,Unit shown (e.g. %).,%
+kpis,breakdown,VARCHAR(20),yes,'team'::character varying,,team | collector | area | day.,team
+kpis,position,INTEGER,yes,0,,Display order.,0
+kpis,created_by,UUID,no,,→ users.id,Who made it.,5bbfb325-3e19-40a5-b7ca-f66447406afd
+kpis,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-12-10 10:39:36.588518+00
+kpis,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-12-10 10:39:36.588518+00
+messages,id,UUID,yes,,PK,Primary key (UUID).,
+messages,sender_id,UUID,yes,,"→ users.id, indexed",Sender.,
+messages,recipient_id,UUID,no,,"→ users.id, indexed",Recipient (null for a team broadcast).,
+messages,team_id,UUID,no,,"→ teams.id, indexed",Team for a broadcast.,
+messages,flag_id,UUID,no,,→ flags.id,Flag the message is about (optional).,
+messages,body,TEXT,yes,,,Text.,
+messages,sent_at,TIMESTAMP,yes,now(),indexed,When sent.,
+messages,read_at,TIMESTAMP,no,,,When read.,
+notifications,id,UUID,yes,,PK,Primary key (UUID).,0fa9ca96-0d3d-41dd-afeb-70441b895a3f
+notifications,user_id,UUID,yes,,"→ users.id, indexed",Recipient.,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+notifications,kind,VARCHAR(40),yes,,,Alert type.,flag
+notifications,title,VARCHAR(200),yes,,,Title.,High-priority flag: Collector 2
+notifications,body,TEXT,yes,,,Text.,
+notifications,data,JSONB,yes,,,Data passed to the app (where tapping leads).,
+notifications,dedupe_key,VARCHAR(200),no,,"unique, indexed",Stops the same alert being sent twice.,
+notifications,status,VARCHAR(20),yes,,indexed,pending | sent | no_device | error.,no_device
+notifications,error,TEXT,no,,,Error from the push service.,
+notifications,created_at,TIMESTAMP,yes,now(),indexed,When the row was created (server time).,2026-11-27 14:49:58.485707+00
+organisations,id,UUID,yes,,PK,Primary key (UUID).,ce1d401f-cfb2-4cd2-a116-2cdea8caac2a
+organisations,name,VARCHAR(200),yes,,"unique, indexed",Organisation name (unique).,RAGOH Pilot
+organisations,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+organisations,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:42.324593+00
+refresh_tokens,id,UUID,yes,,PK,Primary key (UUID).,ccf22306-b800-497d-adac-129a0fd1a946
+refresh_tokens,user_id,UUID,yes,,"→ users.id (on delete CASCADE), indexed",Session owner.,673247ee-082d-4dff-b17d-2aaabfb56530
+refresh_tokens,token_hash,VARCHAR(64),yes,,"unique, indexed",SHA-256 of the refresh token. Secret.,
+refresh_tokens,device_id,UUID,no,,,Phone the session belongs to (if any).,
+refresh_tokens,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:56.179919+00
+refresh_tokens,expires_at,TIMESTAMP,yes,,,Session expiry (default 30 days).,2026-12-27 14:49:56.340431+00
+refresh_tokens,revoked_at,TIMESTAMP,no,,,"Set on sign-out, rotation, password reset or phone block.",2026-11-27 15:59:40.368235+00
+refresh_tokens,replaced_by_id,UUID,no,,,The token that replaced this one when it was rotated (reuse detection).,
+routes_planned,id,UUID,yes,,PK,Primary key (UUID).,3decadcc-4a43-4192-a0cd-13b0a548a886
+routes_planned,user_id,UUID,yes,,"→ users.id, indexed",Collector.,673247ee-082d-4dff-b17d-2aaabfb56530
+routes_planned,local_date,DATE,yes,,indexed,Day planned.,2026-11-27
+routes_planned,mode,VARCHAR(20),yes,,,Travel mode (foot).,foot
+routes_planned,source,VARCHAR(20),yes,,,vroom | osrm | offline estimate.,heuristic
+routes_planned,stop_order,JSONB,yes,,,Visit point ids in order.,"[""e38eca49-9678-4fc0-829c-fe784d3b7f22"", ""5b052bfb-a39a-4…"
+routes_planned,geometry,"geometry(LINESTRING,4326)",no,,,"Route line, WGS84 LineString.","LINESTRING(7.49476 9.023501000000001,7.49932 9.022749,7.4…"
+routes_planned,distance_m,DOUBLE PRECISION,yes,,,Planned distance.,31854.8
+routes_planned,duration_s,INTEGER,yes,,,Planned duration.,46656
+routes_planned,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:50:10.200109+00
+shifts,id,UUID,yes,,PK,Created on the phone (client UUID).,2b76507d-ffa5-4b78-9471-e67b88bd33ae
+shifts,user_id,UUID,yes,,"→ users.id, indexed",Collector.,673247ee-082d-4dff-b17d-2aaabfb56530
+shifts,device_id,UUID,no,,→ devices.id,Phone.,93771f53-f7ac-455f-b4cd-9eff8e55ec76
+shifts,started_at,TIMESTAMP,yes,,indexed,Shift start (phone time).,2026-11-27 07:30:00+00
+shifts,ended_at,TIMESTAMP,no,,,Shift end.,2026-11-27 14:40:09.279989+00
+shifts,end_reason,VARCHAR(30),no,,,"manual, auto (max shift hours), or other reason sent by the phone.",manual
+shifts,start_geom,"geometry(POINT,4326)",no,,,Position at start.,POINT(7.491149658883963 9.0160973413427)
+shifts,end_geom,"geometry(POINT,4326)",no,,,Position at end.,
+shifts,received_at,TIMESTAMP,yes,now(),,When the server received it.,2026-11-27 14:49:57.829843+00
+stops,id,UUID,yes,,PK,Primary key (UUID).,542d4302-5d08-4283-a0a4-5f70074dd3de
+stops,user_id,UUID,yes,,"→ users.id, indexed",Collector.,673247ee-082d-4dff-b17d-2aaabfb56530
+stops,local_date,DATE,yes,,indexed,Local day.,2026-12-08
+stops,shift_id,UUID,no,,,Shift.,
+stops,started_at,TIMESTAMP,yes,,,Arrival.,2026-12-08 06:12:40.058412+00
+stops,ended_at,TIMESTAMP,yes,,,Departure.,2026-12-08 06:17:01.157027+00
+stops,dwell_s,INTEGER,yes,,,Seconds stayed.,261
+stops,centroid,"geometry(POINT,4326)",yes,,indexed,"Centre of the stop, WGS84 point.",POINT(7.513406191984493 9.034932612361226)
+stops,n_points,INTEGER,yes,,,GPS points in the stop.,11
+stops,visit_point_id,UUID,no,,→ visit_points.id,Matched visit point (within its geofence × near factor).,6f63d1a3-8cad-4077-9a0b-323d742b7c68
+stops,distance_to_point_m,DOUBLE PRECISION,no,,,Distance from the stop to that point.,493.9
+stops,classification,VARCHAR(30),yes,,,at_assigned_point | near_assigned_point | unassigned_location | base.,unassigned_location
+stops,submission_ids,JSONB,yes,,,Submissions finished during the stop.,[]
+submission_media,id,UUID,yes,,PK,Primary key (UUID).,
+submission_media,submission_id,UUID,yes,,"→ submissions.id (on delete CASCADE), unique, indexed",Submission the photo belongs to.,
+submission_media,field_name,VARCHAR(100),yes,,"unique, indexed",Question name of the photo.,
+submission_media,filename,VARCHAR(200),yes,,,Original file name.,
+submission_media,mime,VARCHAR(100),yes,,,File type.,
+submission_media,size_bytes,INTEGER,yes,,,File size.,
+submission_media,storage_key,TEXT,yes,,,Path of the file under RAGOH_MEDIA_DIR on the server disk.,
+submission_media,uploaded_at,TIMESTAMP,yes,now(),,When it arrived.,
+submissions,id,UUID,yes,,PK,Created on the phone (client UUID) so retries never duplicate.,35cc4a14-c6ba-4746-9e92-98db0085ac62
+submissions,form_version_id,UUID,yes,,"→ form_versions.id, indexed",Form version answered.,65d62aa7-21f7-42b1-a492-0ed3a0300131
+submissions,user_id,UUID,yes,,"→ users.id, indexed",Who filled it.,673247ee-082d-4dff-b17d-2aaabfb56530
+submissions,device_id,UUID,no,,→ devices.id,Phone used.,93771f53-f7ac-455f-b4cd-9eff8e55ec76
+submissions,shift_id,UUID,no,,,Shift it was filled in.,2b76507d-ffa5-4b78-9471-e67b88bd33ae
+submissions,assignment_id,UUID,no,,"→ assignments.id, indexed",Assignment it completes (if any).,5b052bfb-a39a-4a1d-8184-dc57f91b8fc3
+submissions,visit_point_id,UUID,no,,"→ visit_points.id, indexed",Point it was filled at (if any).,704eba28-a0fc-4334-9942-763b39f35a1b
+submissions,started_at,TIMESTAMP,yes,,,When the form was opened.,2026-11-27 07:48:01.863223+00
+submissions,ended_at,TIMESTAMP,yes,,indexed,When it was finished.,2026-11-27 07:55:22.608143+00
+submissions,duration_s,INTEGER,yes,,,Seconds between start and finish.,440
+submissions,start_geom,"geometry(POINT,4326)",no,,,Position when opened.,POINT(7.49476 9.021501)
+submissions,end_geom,"geometry(POINT,4326)",no,,indexed,Position when finished.,POINT(7.49476 9.021501)
+submissions,accuracy_m,DOUBLE PRECISION,no,,,GPS accuracy at finish (metres).,8
+submissions,data,JSONB,yes,,,Answers keyed by question name (groups flattened; repeats are lists).,
+submissions,app_version,VARCHAR(20),no,,,App version that sent it.,sim
+submissions,clock_offset_s,INTEGER,no,,,Phone clock minus server clock at sync (detects time tampering).,-1
+submissions,received_at,TIMESTAMP,yes,now(),,When the server received it.,2026-11-27 14:49:57.829843+00
+team_members,id,UUID,yes,,PK,Primary key (UUID).,f587f789-a998-4a1e-858c-8ac40dc7e1d1
+team_members,team_id,UUID,yes,,"→ teams.id (on delete CASCADE), indexed",The team.,dbb86c1a-529c-4c0e-82ef-b7da043839d5
+team_members,user_id,UUID,yes,,"→ users.id, indexed",The member.,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+team_members,role_in_team,VARCHAR(10),yes,,,collector | supervisor.,supervisor
+team_members,active_from,DATE,yes,CURRENT_DATE,,First day in the team.,2026-11-27
+team_members,active_to,DATE,no,,,Last day in the team (null = still a member).,
+teams,id,UUID,yes,,PK,Primary key (UUID).,dbb86c1a-529c-4c0e-82ef-b7da043839d5
+teams,campaign_id,UUID,yes,,"→ campaigns.id, unique, indexed",Reference to campaigns.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+teams,name,VARCHAR(200),yes,,"unique, indexed",Team name (unique within the project).,Team AMAC
+teams,admin_area_id,UUID,yes,,→ admin_areas.id,Area the team works in.,40e0d28d-7b67-469e-998e-4723fc48c6a4
+teams,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+teams,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:42.324593+00
+user_area_access,user_id,UUID,yes,,"PK, → users.id (on delete CASCADE)",The user.,9fdb2090-c9f3-4e0e-81be-e1692aefdad8
+user_area_access,admin_area_id,UUID,yes,,"PK, → admin_areas.id",An area the user may see (with everything below it).,40e0d28d-7b67-469e-998e-4723fc48c6a4
+users,id,UUID,yes,,PK,Primary key (UUID).,a353173f-40e3-4c1e-9967-bac16d3a1827
+users,organisation_id,UUID,yes,,→ organisations.id,Reference to organisations.,ce1d401f-cfb2-4cd2-a116-2cdea8caac2a
+users,username,VARCHAR(80),yes,,"unique, indexed",Sign-in name (unique).,sup2
+users,full_name,VARCHAR(200),yes,,,Display name.,Supervisor Two (Bwari)
+users,phone,VARCHAR(32),no,,,Phone number (personal data).,
+users,email,VARCHAR(200),no,,,Email address (personal data).,
+users,password_hash,TEXT,yes,,,Argon2 hash of the password. Never exported.,
+users,pin_hash,TEXT,no,,,Hash of the phone unlock PIN (optional).,
+users,role,VARCHAR(10),yes,,,collector | supervisor | manager | admin.,supervisor
+users,status,VARCHAR(8),yes,,,active | disabled. Disabled users cannot sign in; their data is kept.,active
+users,language,VARCHAR(8),yes,,,"App language code (en, ha, yo, ig, pcm).",en
+users,last_login_at,TIMESTAMP,no,,,Time of the last successful sign-in.,2026-12-08 08:45:44.051847+00
+users,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+users,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-12-08 08:45:43.924054+00
+users,relay_key,BYTEA,no,,,Key the phone uses to seal data handed to a supervisor phone (device-to-device relay). Secret.,
+visit_points,id,UUID,yes,,PK,Primary key (UUID).,704eba28-a0fc-4334-9942-763b39f35a1b
+visit_points,campaign_id,UUID,yes,,"→ campaigns.id, unique, indexed",Reference to campaigns.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+visit_points,external_id,VARCHAR(100),yes,,"unique, indexed","Your ID for the point, unique within the project (e.g. HH-0001, PT-00001).",NG-FC-AMAC-HH-001
+visit_points,name,VARCHAR(200),yes,,,Name shown to collectors.,Household 1 (Team AMAC)
+visit_points,type,VARCHAR(10),yes,,,household | settlement | facility | school | other.,household
+visit_points,admin_area_id,UUID,no,,"→ admin_areas.id, indexed",Smallest area containing the point (found from lat/lon or given in the import).,40e0d28d-7b67-469e-998e-4723fc48c6a4
+visit_points,geom,"geometry(POINT,4326)",yes,,indexed,"Location, WGS84 point (SRID 4326).",POINT(7.49476 9.021501)
+visit_points,geofence_m,INTEGER,yes,,,How close (metres) a collector must be to count as at the point.,50
+visit_points,priority,INTEGER,yes,,,0–100; higher is visited first in day plans.,0
+visit_points,window_start,TIME,no,,,Earliest visit time (optional).,
+visit_points,window_end,TIME,no,,,Latest visit time (optional).,
+visit_points,attributes,JSONB,yes,,,Extra columns from the import file.,"{""demo"": true}"
+visit_points,deleted_at,TIMESTAMP,no,,,Set when the point is removed (soft delete).,2026-12-10 08:20:56.237853+00
+visit_points,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-11-27 14:49:42.324593+00
+visit_points,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-11-27 14:49:42.324593+00
+work_area_presence,user_id,UUID,yes,,"PK, → users.id (on delete CASCADE)",Collector.,
+work_area_presence,inside,BOOLEAN,yes,,,Last known position was inside their area.,
+work_area_presence,since,TIMESTAMP,yes,,,Since when.,
+work_area_presence,alerted_at,TIMESTAMP,no,,,When the supervisor was last alerted for this absence.,
+work_areas,id,UUID,yes,,PK,Primary key (UUID).,871aa573-929c-442f-a001-c514f910fc0a
+work_areas,campaign_id,UUID,yes,,"→ campaigns.id, indexed",Project.,7163db49-feea-4849-bc62-a4dd6e5ad5d2
+work_areas,collector_id,UUID,yes,,"→ users.id, indexed",Collector the area belongs to.,29a7c24e-a6f5-4158-a203-e0213df81b97
+work_areas,name,VARCHAR(200),yes,,,Area name.,Test area north
+work_areas,geom,"geometry(MULTIPOLYGON,4326)",yes,,indexed,"Polygon(s), WGS84 MultiPolygon.","MULTIPOLYGON(((7.469181938942455 9.061339402021844,7.5014…"
+work_areas,valid_from,DATE,no,,,First day it applies (optional).,
+work_areas,valid_to,DATE,no,,,Last day it applies (optional).,
+work_areas,is_active,BOOLEAN,yes,true,,Removed areas are set inactive.,true
+work_areas,source,VARCHAR(20),yes,,,drawn (dashboard) | upload | phone.,drawn
+work_areas,created_by,UUID,no,,→ users.id,Who made it.,03a71dcf-7a06-4e48-ad8a-62f6604072e2
+work_areas,created_at,TIMESTAMP,yes,now(),,When the row was created (server time).,2026-12-08 12:55:44.591629+00
+work_areas,updated_at,TIMESTAMP,yes,now(),,When the row was last changed (server time).,2026-12-08 12:55:44.591629+00
