@@ -17,6 +17,11 @@
 - After #16 the server kept the old dashboard `index.html`: it was the same size as the new one, so the server-side `aws s3 sync` skipped it, while the old script it pointed to was deleted. Deploy now syncs with `--exact-timestamps`, always copies `index.html`, and the smoke test checks the served page is this build and its script loads.
 - Test APK direct link: Mobile workflow builds from `main` replace the `android-test` pre-release; https://github.com/Ragojerry/RAGOH/releases/download/android-test/ragoh-test.apk
 
+## Technical handover documentation (15 Dec 2026)
+- `docs/handover/`: 17 documents (architecture, components, user guide, roles, GIS, API, database, infrastructure, install/deploy, security, integrations, testing, troubleshooting, backup/DR, closure plan, reconstruction/roadmap, traceability), an archive build plan, a completeness report, 60 screenshots of demo data, generated reference files (API inventory, data dictionary, schema, dependencies, configuration) and sanitised config templates. Start at `docs/handover/README.md`.
+- Generator and screenshot scripts in `tools/handover/`. No application or infrastructure changes. The closure plan (Option C recommended) awaits the owner's approval.
+- Tests run for the handover: 234 passing; backend coverage 88%.
+
 ## Form data dashboard, KPIs and BI connections (10 Dec 2026)
 - New **Form data** page: per-form summary (totals, per day, by team and collector, a card per question), answer filters, submissions table with detail, downloads (Excel/CSV/GeoJSON, codes or labels), custom **KPIs** (count, %, sum, avg, median, min, max, distinct; conditions, target, unit, breakdown; live preview), and **Connect BI tools** (read-only data tokens, CSV/JSON feeds per form and for KPIs, steps for Power BI, Excel, Google Sheets/Looker Studio, Kibana, Tableau/R/Python, DHIS2). ADR 012.
 - API: `/form-data/forms`, `/form-data/{id}/fields|summary|submissions|export`, `/kpis` (CRUD, `/values`, `/preview`), `/api-tokens`, `/feeds/forms`, `/feeds/forms/{id}.csv|.json`, `/feeds/kpis.json|.csv`. Migration 0010 (`kpis`, `api_tokens`). Tokens are redacted from the access log. 6 new tests.

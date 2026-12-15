@@ -1,0 +1,152 @@
+table,object_type,name,columns,details
+admin_areas,index,admin_areas_code_key,code,unique
+admin_areas,GIST index,idx_admin_areas_geom,geom,
+admin_areas,index,ix_admin_areas_path,path,
+admin_areas,index,ix_admin_areas_path_pattern,path,
+admin_areas,foreign key,admin_areas_parent_id_fkey,parent_id,→ admin_areas(id) {}
+admin_areas,unique constraint,admin_areas_code_key,code,
+api_tokens,index,api_tokens_token_hash_key,token_hash,unique
+api_tokens,index,ix_api_tokens_user_id,user_id,
+api_tokens,foreign key,api_tokens_user_id_fkey,user_id,→ users(id) {'ondelete': 'CASCADE'}
+api_tokens,unique constraint,api_tokens_token_hash_key,token_hash,
+assignments,index,ix_assignments_collector_id,collector_id,
+assignments,index,ix_assignments_collector_status,"collector_id, status",
+assignments,index,ix_assignments_planned_date,planned_date,
+assignments,index,ix_assignments_visit_point_id,visit_point_id,
+assignments,foreign key,assignments_assigned_by_fkey,assigned_by,→ users(id) {}
+assignments,foreign key,assignments_collector_id_fkey,collector_id,→ users(id) {}
+assignments,foreign key,assignments_visit_point_id_fkey,visit_point_id,→ visit_points(id) {}
+audit_logs,index,ix_audit_logs_action_time,"action, created_at",
+audit_logs,index,ix_audit_logs_actor_id,actor_id,
+audit_logs,index,ix_audit_logs_created_at,created_at,
+backchecks,index,ix_backchecks_assigned_to,assigned_to,
+backchecks,foreign key,backchecks_assigned_to_fkey,assigned_to,→ users(id) {}
+backchecks,foreign key,backchecks_assignment_id_fkey,assignment_id,→ assignments(id) {}
+backchecks,foreign key,backchecks_backcheck_submission_id_fkey,backcheck_submission_id,→ submissions(id) {}
+backchecks,foreign key,backchecks_flag_id_fkey,flag_id,→ flags(id) {}
+backchecks,foreign key,backchecks_original_collector_id_fkey,original_collector_id,→ users(id) {}
+backchecks,foreign key,backchecks_original_submission_id_fkey,original_submission_id,→ submissions(id) {}
+backchecks,foreign key,backchecks_requested_by_fkey,requested_by,→ users(id) {}
+backchecks,foreign key,backchecks_visit_point_id_fkey,visit_point_id,→ visit_points(id) {}
+campaigns,foreign key,campaigns_organisation_id_fkey,organisation_id,→ organisations(id) {}
+collector_day_summaries,foreign key,collector_day_summaries_user_id_fkey,user_id,→ users(id) {}
+consents,index,ix_consents_user_id,user_id,
+consents,foreign key,consents_user_id_fkey,user_id,→ users(id) {}
+device_events,index,ix_device_events_occurred_at,occurred_at,
+device_events,index,ix_device_events_user_id,user_id,
+device_events,index,ix_device_events_user_time,"user_id, occurred_at",
+device_events,foreign key,device_events_user_id_fkey,user_id,→ users(id) {}
+devices,index,ix_devices_user_id,user_id,
+devices,foreign key,devices_user_id_fkey,user_id,→ users(id) {}
+flag_actions,index,ix_flag_actions_flag_id,flag_id,
+flag_actions,foreign key,flag_actions_actor_id_fkey,actor_id,→ users(id) {}
+flag_actions,foreign key,flag_actions_flag_id_fkey,flag_id,→ flags(id) {'ondelete': 'CASCADE'}
+flags,index,flags_rule_id_collector_id_local_date_subject_type_subject__key,"rule_id, collector_id, local_date, subject_type, subject_id",unique
+flags,index,ix_flags_collector_date,"collector_id, local_date",
+flags,index,ix_flags_collector_id,collector_id,
+flags,index,ix_flags_local_date,local_date,
+flags,index,ix_flags_rule_id,rule_id,
+flags,index,ix_flags_status,status,
+flags,index,ix_flags_status_severity,"status, severity",
+flags,foreign key,flags_campaign_id_fkey,campaign_id,→ campaigns(id) {}
+flags,foreign key,flags_collector_id_fkey,collector_id,→ users(id) {}
+flags,foreign key,flags_resolved_by_fkey,resolved_by,→ users(id) {}
+flags,unique constraint,flags_rule_id_collector_id_local_date_subject_type_subject__key,"rule_id, collector_id, local_date, subject_type, subject_id",
+form_versions,index,form_versions_form_id_version_key,"form_id, version",unique
+form_versions,index,ix_form_versions_form_id,form_id,
+form_versions,foreign key,form_versions_form_id_fkey,form_id,→ forms(id) {'ondelete': 'CASCADE'}
+form_versions,foreign key,form_versions_published_by_fkey,published_by,→ users(id) {}
+form_versions,unique constraint,form_versions_form_id_version_key,"form_id, version",
+forms,index,forms_campaign_id_id_string_key,"campaign_id, id_string",unique
+forms,index,ix_forms_campaign_id,campaign_id,
+forms,foreign key,forms_campaign_id_fkey,campaign_id,→ campaigns(id) {}
+forms,unique constraint,forms_campaign_id_id_string_key,"campaign_id, id_string",
+gps_points,index,ix_gps_points_user_time,"user_id, recorded_at",
+heartbeats,foreign key,heartbeats_user_id_fkey,user_id,→ users(id) {'ondelete': 'CASCADE'}
+integration_states,foreign key,integration_states_campaign_id_fkey,campaign_id,→ campaigns(id) {'ondelete': 'CASCADE'}
+kpis,index,ix_kpis_campaign_id,campaign_id,
+kpis,foreign key,kpis_campaign_id_fkey,campaign_id,→ campaigns(id) {}
+kpis,foreign key,kpis_created_by_fkey,created_by,→ users(id) {}
+kpis,foreign key,kpis_form_id_fkey,form_id,→ forms(id) {'ondelete': 'CASCADE'}
+messages,index,ix_messages_recipient_id,recipient_id,
+messages,index,ix_messages_sender_id,sender_id,
+messages,index,ix_messages_sent_at,sent_at,
+messages,index,ix_messages_team_id,team_id,
+messages,foreign key,messages_flag_id_fkey,flag_id,→ flags(id) {}
+messages,foreign key,messages_recipient_id_fkey,recipient_id,→ users(id) {}
+messages,foreign key,messages_sender_id_fkey,sender_id,→ users(id) {}
+messages,foreign key,messages_team_id_fkey,team_id,→ teams(id) {}
+notifications,index,ix_notifications_created_at,created_at,
+notifications,index,ix_notifications_status,status,
+notifications,index,ix_notifications_user_id,user_id,
+notifications,index,notifications_dedupe_key_key,dedupe_key,unique
+notifications,foreign key,notifications_user_id_fkey,user_id,→ users(id) {}
+notifications,unique constraint,notifications_dedupe_key_key,dedupe_key,
+organisations,index,organisations_name_key,name,unique
+organisations,unique constraint,organisations_name_key,name,
+refresh_tokens,index,ix_refresh_tokens_user_id,user_id,
+refresh_tokens,index,refresh_tokens_token_hash_key,token_hash,unique
+refresh_tokens,foreign key,refresh_tokens_user_id_fkey,user_id,→ users(id) {'ondelete': 'CASCADE'}
+refresh_tokens,unique constraint,refresh_tokens_token_hash_key,token_hash,
+routes_planned,index,ix_routes_planned_local_date,local_date,
+routes_planned,index,ix_routes_planned_user_id,user_id,
+routes_planned,foreign key,routes_planned_user_id_fkey,user_id,→ users(id) {}
+shifts,index,ix_shifts_started_at,started_at,
+shifts,index,ix_shifts_user_id,user_id,
+shifts,foreign key,shifts_device_id_fkey,device_id,→ devices(id) {}
+shifts,foreign key,shifts_user_id_fkey,user_id,→ users(id) {}
+stops,GIST index,idx_stops_centroid,centroid,
+stops,index,ix_stops_local_date,local_date,
+stops,index,ix_stops_user_date,"user_id, local_date",
+stops,index,ix_stops_user_id,user_id,
+stops,foreign key,stops_user_id_fkey,user_id,→ users(id) {}
+stops,foreign key,stops_visit_point_id_fkey,visit_point_id,→ visit_points(id) {}
+submission_media,index,ix_submission_media_submission_id,submission_id,
+submission_media,index,submission_media_submission_id_field_name_key,"submission_id, field_name",unique
+submission_media,foreign key,submission_media_submission_id_fkey,submission_id,→ submissions(id) {'ondelete': 'CASCADE'}
+submission_media,unique constraint,submission_media_submission_id_field_name_key,"submission_id, field_name",
+submissions,GIST index,idx_submissions_end_geom,end_geom,
+submissions,index,ix_submissions_assignment_id,assignment_id,
+submissions,index,ix_submissions_ended_at,ended_at,
+submissions,index,ix_submissions_form_version_id,form_version_id,
+submissions,index,ix_submissions_user_ended,"user_id, ended_at",
+submissions,index,ix_submissions_user_id,user_id,
+submissions,index,ix_submissions_visit_point_id,visit_point_id,
+submissions,foreign key,submissions_assignment_id_fkey,assignment_id,→ assignments(id) {}
+submissions,foreign key,submissions_device_id_fkey,device_id,→ devices(id) {}
+submissions,foreign key,submissions_form_version_id_fkey,form_version_id,→ form_versions(id) {}
+submissions,foreign key,submissions_user_id_fkey,user_id,→ users(id) {}
+submissions,foreign key,submissions_visit_point_id_fkey,visit_point_id,→ visit_points(id) {}
+team_members,index,ix_team_members_team_id,team_id,
+team_members,index,ix_team_members_user_id,user_id,
+team_members,foreign key,team_members_team_id_fkey,team_id,→ teams(id) {'ondelete': 'CASCADE'}
+team_members,foreign key,team_members_user_id_fkey,user_id,→ users(id) {}
+teams,index,teams_campaign_id_name_key,"campaign_id, name",unique
+teams,foreign key,teams_admin_area_id_fkey,admin_area_id,→ admin_areas(id) {}
+teams,foreign key,teams_campaign_id_fkey,campaign_id,→ campaigns(id) {}
+teams,unique constraint,teams_campaign_id_name_key,"campaign_id, name",
+user_area_access,foreign key,user_area_access_admin_area_id_fkey,admin_area_id,→ admin_areas(id) {}
+user_area_access,foreign key,user_area_access_user_id_fkey,user_id,→ users(id) {'ondelete': 'CASCADE'}
+users,index,users_username_key,username,unique
+users,foreign key,users_organisation_id_fkey,organisation_id,→ organisations(id) {}
+users,unique constraint,users_username_key,username,
+visit_points,GIST index,idx_visit_points_geom,geom,
+visit_points,index,ix_visit_points_admin_area_id,admin_area_id,
+visit_points,index,ix_visit_points_campaign_id,campaign_id,
+visit_points,index,visit_points_campaign_id_external_id_key,"campaign_id, external_id",unique
+visit_points,foreign key,visit_points_admin_area_id_fkey,admin_area_id,→ admin_areas(id) {}
+visit_points,foreign key,visit_points_campaign_id_fkey,campaign_id,→ campaigns(id) {}
+visit_points,unique constraint,visit_points_campaign_id_external_id_key,"campaign_id, external_id",
+work_area_presence,foreign key,work_area_presence_user_id_fkey,user_id,→ users(id) {'ondelete': 'CASCADE'}
+work_areas,GIST index,idx_work_areas_geom,geom,
+work_areas,index,ix_work_areas_campaign_id,campaign_id,
+work_areas,index,ix_work_areas_collector_id,collector_id,
+work_areas,foreign key,work_areas_campaign_id_fkey,campaign_id,→ campaigns(id) {}
+work_areas,foreign key,work_areas_collector_id_fkey,collector_id,→ users(id) {}
+work_areas,foreign key,work_areas_created_by_fkey,created_by,→ users(id) {}
+geography_columns,view,geography_columns,,
+geometry_columns,view,geometry_columns,,
+,function/procedure,ragoh_ensure_gps_partition,,
+,extension,plpgsql,,1.0
+,extension,postgis,,3.4.2
+,server version,16.15 (Ubuntu 16.15-0ubuntu0.24.04.1),,

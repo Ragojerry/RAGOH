@@ -1,0 +1,181 @@
+area,path,language,lines,purpose (from header comment),public functions / classes / exports
+backend: app,backend/app/__init__.py,python,1,,
+backend: API routes,backend/app/api/__init__.py,python,0,,
+backend: API routes,backend/app/api/v1/__init__.py,python,0,,
+backend: API routes,backend/app/api/v1/analytics.py,python,662,"Dashboard data: boundaries, points by status, team analytics, coverage.","team_collectors, areas_geojson, points_geojson, CollectorStats, DailyRow, TeamOverviewOut, team_overview, AreaCoverage, SupervisionCoverage, CoverageOut, coverage, DeviceUsageRow, DeviceUsageOut, device_usage"
+backend: API routes,backend/app/api/v1/areas.py,python,110,,"list_areas, create_area, import_areas"
+backend: API routes,backend/app/api/v1/audit_logs.py,python,129,"Audit log viewer: who signed in, viewed tracks, exported data, blocked phones, changed","AuditOut, AuditPage, list_audit_logs"
+backend: API routes,backend/app/api/v1/auth.py,python,138,,"login, refresh, logout, me"
+backend: API routes,backend/app/api/v1/campaigns.py,python,113,,"list_campaigns, create_campaign, config_defaults, update_campaign, get_config, put_config"
+backend: API routes,backend/app/api/v1/collectors.py,python,226,"Tracking results per collector-day: summary, stops, track, submissions, phone events.","collector_day, recompute_day, record_consent, PrivacyOut, my_privacy"
+backend: API routes,backend/app/api/v1/devices.py,python,158,"Phones: list, block a lost or stolen phone (signing it out), and erase it remotely.","DeviceOut, list_devices, BlockIn, block_device, unblock_device, StatusIn, StatusOut, device_status"
+backend: API routes,backend/app/api/v1/exports.py,python,347,"Exports: submissions, stops, flags and points as CSV/XLSX; GPS tracks as GeoJSON.",export
+backend: API routes,backend/app/api/v1/flags.py,python,637,"Flags inbox, supervisor follow-up actions, risk list, messages and back-checks.","FlagActionOut, FlagOut, FlagPage, ActionIn, RiskRow, MessageIn, MessageOut, BackcheckOut, list_flags, get_flag, act_on_flag, risk_list, my_team_ids, messages_for, message_out, list_messages, send_message, mark_read, list_backchecks"
+backend: API routes,backend/app/api/v1/form_data.py,python,587,"Form data dashboard: summaries, the submissions table, downloads, custom KPIs, and","Filters, FormItem, list_forms, form_fields, form_summary, form_submissions, export_form, KpiIn, KpiOut, list_kpis, create_kpi, update_kpi, delete_kpi, kpi_values, kpi_preview, TokenIn, TokenOut, TokenCreated, list_tokens, create_token, revoke_token, token_user, feed_forms, feed_form_csv, feed_form_json, feed_kpis, feed_kpis_csv"
+backend: API routes,backend/app/api/v1/forms.py,python,286,,"publish_form, latest_versions, version_out, upload_form, list_forms, list_all_forms, check_form, get_version, update_form, download_xlsform"
+backend: API routes,backend/app/api/v1/integrations.py,python,137,"Integrations admin: status of each connector, run now, and a DHIS2 preview.","ConnectorStatus, list_integrations, run_now, PreviewRow, dhis2_preview"
+backend: API routes,backend/app/api/v1/live.py,python,553,"Live supervision: heartbeats, the supervisor's team view, reassignment, push tokens,","HeartbeatIn, HeartbeatOut, heartbeat, LiveCollector, TeamLiveOut, team_live, TeamAssignmentOut, team_assignments, ReassignIn, ReassignOut, reassign, PushTokenIn, register_push_token, RelayKeyOut, relay_key"
+backend: API routes,backend/app/api/v1/routes.py,python,246,"Walking routes, day plans and the offline-map style.","RouteOut, DayPlanIn, PlanStopOut, DayPlanOut, walking_route, day_plan, map_style, route_between"
+backend: API routes,backend/app/api/v1/sync.py,python,750,Phone ↔ server sync.,"user_campaign_ids, pull, apply_records, open_relay, push, complete_backchecks, compare_answers, upload_media"
+backend: API routes,backend/app/api/v1/teams.py,python,181,,"list_teams, create_team, get_team, update_team, add_member, remove_member"
+backend: API routes,backend/app/api/v1/users.py,python,172,,"users_out, list_users, create_user, get_user, update_user, reset_password"
+backend: API routes,backend/app/api/v1/visit_points.py,python,435,,"point_out, list_points, points_template, get_point, import_points, my_assignments, PointIn, PointPatch, PointsDeleteIn, PointsDeleteOut, create_point, update_point, delete_points"
+backend: API routes,backend/app/api/v1/work_areas.py,python,631,Work areas and point assignment.,"WorkAreaOut, WorkAreaIn, WorkAreaPatch, AssignResult, WorkAreaSaved, AreaPointsIn, list_areas, create_area, update_area, delete_area, assign_area_points, ImportRow, ImportOut, import_areas, OverviewRow, overview, BulkAssignIn, bulk_assign, UnassignIn, UnassignOut, bulk_unassign"
+backend: core,backend/app/core/__init__.py,python,0,,
+backend: core,backend/app/core/config.py,python,70,"Application settings, read from environment variables (prefix RAGOH_).","Settings, get_settings"
+backend: core,backend/app/core/defaults.py,python,202,"Default campaign configuration. Every tunable lives here, never inline in code.","merged_config, geofence_for"
+backend: core,backend/app/core/deps.py,python,56,"Request dependencies: database session, current user, role checks.","get_current_user, require_roles"
+backend: core,backend/app/core/logging.py,python,65,"Log setup: readable lines by default, one JSON object per line when RAGOH_LOG_JSON=true.","JsonFormatter, RedactTokens, setup_logging, scrub_event"
+backend: core,backend/app/core/middleware.py,python,71,Accept gzip-compressed request bodies (phones compress GPS uploads ~4-5x to save data).,GzipRequestMiddleware
+backend: core,backend/app/core/privacy.py,python,56,The privacy notice shown at first sign-in (phone and dashboard).,privacy_notice
+backend: core,backend/app/core/security.py,python,62,Password hashing and JWT helpers.,"hash_password, verify_password, create_access_token, decode_access_token, new_refresh_token, hash_token"
+backend: database models,backend/app/db/__init__.py,python,0,,
+backend: database models,backend/app/db/models.py,python,783,"Database models for Phase 1 (organisation, people, geography, visit points, auth, audit).","Base, TimestampMixin, Role, UserStatus, AreaLevel, PointType, AssignmentStatus, AssignmentKind, TeamRole, Organisation, Campaign, AdminArea, User, UserAreaAccess, Team, TeamMember, Device, Consent, RefreshToken, VisitPoint, Assignment, FormKind, Form, FormVersion, Shift, Submission, SubmissionMedia, GpsPoint, DeviceEvent, Stop, CollectorDaySummary, RoutePlanned, FlagStatus, Severity, Flag, FlagAction, Message, BackcheckStatus, Backcheck, WorkArea, WorkAreaPresence, Heartbeat, Notification, AuditLog, AppConfig, IntegrationState, Kpi, ApiToken"
+backend: database models,backend/app/db/session.py,python,36,,"get_db, session_scope, get_session_factory"
+backend: integrations,backend/app/integrations/__init__.py,python,7,Connectors that send RAGOH data to other systems (Phase 7b).,
+backend: integrations,backend/app/integrations/__main__.py,python,23,python -m app.integrations run [--only elasticsearch|dhis2|digit] [--force],main
+backend: integrations,backend/app/integrations/base.py,python,133,"Shared runner: which connectors are due, state (cursor) per connector and campaign, errors.","client, ConfigError, PartialFailure, RunResult, connectors, state_for, run_all"
+backend: integrations,backend/app/integrations/dhis2.py,python,259,"DHIS2: daily aggregate indicators per ward/LGA, sent with the dataValueSets API.","compute, run"
+backend: integrations,backend/app/integrations/digit.py,python,230,"DIGIT HCM: visit outcomes, supervision results and closed flags, sent as event batches.",run
+backend: integrations,backend/app/integrations/elasticsearch.py,python,278,"Elasticsearch / Kibana: submissions, stops, daily summaries and flags as documents.",run
+backend: app,backend/app/main.py,python,96,,"health, version"
+backend: app,backend/app/maintenance.py,python,220,Scheduled maintenance (run daily by cron on the server).,"apply_retention, nightly_flags, watch_alerts, main"
+backend: app,backend/app/perftest.py,python,193,"Load test for the NFRs: live map with 1,000+ active collectors, one day's replay < 3 s.","seed, cleanup, timed, main"
+backend: app,backend/app/schemas.py,python,525,Request and response models.,"ORM, LoginIn, RefreshIn, UserOut, TokenOut, UserCreate, UserUpdate, PasswordReset, AdminAreaCreate, AdminAreaOut, ImportReport, CampaignCreate, CampaignUpdate, CampaignOut, CampaignConfigOut, TeamCreate, TeamUpdate, TeamMemberIn, TeamMemberOut, TeamOut, VisitPointOut, VisitPointPage, AssignmentOut, FormVersionOut, FormOut, FormUpdate, FormCheckOut, GeoPointIn, DeviceIn, ShiftIn, SubmissionIn, AssignmentUpdateIn, GpsPointIn, DeviceEventIn, PhoneMessageIn, FlagReplyIn, RelayIn, SyncPushIn, RejectedItem, SyncPushOut, CampaignSyncOut, SyncMessageOut, SyncFlagOut, SyncContactOut, TeamMemberSyncOut, SyncWorkAreaOut, SyncPullOut, MediaOut, StopOut, DaySummaryOut, DaySubmissionOut, DeviceEventOut, PlannedRouteOut, CollectorDayOut, ConsentIn"
+backend: app,backend/app/seed.py,python,213,Seed data for the FCT pilot (idempotent — safe to run on every deploy).,"box, seed_base, seed_demo, main"
+backend: app,backend/app/seed_forms.py,python,183,"The three pilot XLSForms, built in code so they live in version control as text.","household_survey, supervision_checklist, backcheck"
+backend: services,backend/app/services/__init__.py,python,0,,
+backend: services,backend/app/services/areas.py,python,36,,create_or_update_area
+backend: services,backend/app/services/audit.py,python,29,,audit
+backend: services,backend/app/services/flags.py,python,832,"Abnormal-behaviour rules (R1–R15, S1–S2) and the collector risk score.","Candidate, SubInfo, DayContext, build_context, r1_outside_geofence, r2_too_short, r3_too_long, r4_too_fast, r5_short_stop, r6_not_visited, r7_impossible_movement, r8_mock, r9_idle, r10_gaps, r11_outside_area, r12_hours, r13_clock, r14_quality, r15_productivity, update_risk, evaluate_day, evaluate_supervision"
+backend: services,backend/app/services/form_data.py,python,402,"Form data: the questions of a form, its submissions as flat rows, summaries and filters.","Condition, own_form, latest_schema, questions, Rows, load_rows, matches, summarise, kpi_value, kpi_breakdown, flat_columns"
+backend: services,backend/app/services/forms.py,python,188,Compile XLSForm (ODK/Kobo style) into RAGOH's JSON form schema.,"FormCompileError, CompiledForm, compile_xlsform"
+backend: services,backend/app/services/geo.py,python,38,Geometry helpers (GeoJSON <-> PostGIS).,"point_wkt, lonlat, multipolygon_from_geojson"
+backend: services,backend/app/services/imports.py,python,251,"Import visit points from CSV, XLSX or GeoJSON.","ImportFileError, parse_rows, import_visit_points"
+backend: services,backend/app/services/push.py,python,219,"Push notifications to phones, via the Expo push service.","supervisors_of, notify, deliver, deliver_pending"
+backend: services,backend/app/services/rate_limit.py,python,79,"Failed-login limiter. Uses Redis when available, otherwise an in-process store.","LoginLimiter, get_limiter"
+backend: services,backend/app/services/routing.py,python,314,"Routing: shortest walking route to a point, and the best order to visit a day's points.","RoutingUnavailable, Route, PlanStop, DayPlan, walking_mps, heuristic_order, heuristic_plan, straight_route, decode_polyline, osrm_route, vroom_plan, plan_day, route_to"
+backend: services,backend/app/services/scope.py,python,133,Geographic and team scope.,"supervised_team_ids, allowed_area_paths, area_filter, visible_user_ids_condition, can_see_area, visible_team_ids"
+backend: services,backend/app/services/stops.py,python,246,"Stop detection (stay points) from a GPS track — pure Python, no database.","Fix, DetectedStop, Gap, TrackAnalysis, StopParams, haversine_m, analyse_track"
+backend: services,backend/app/services/tracking.py,python,300,Turn stored GPS points into stops and a daily summary for one collector-day.,"user_campaign, day_bounds, local_dates, ensure_partitions, process_collector_day, run_processing"
+backend: services,backend/app/services/work_areas.py,python,484,Collector work areas and point assignment.,"AreaFileError, to_multipolygon, geojson_of, ParsedArea, parse_area_file, manageable_collector, collector_campaign, active_areas, AssignReport, assign_points, unassign_points, points_in_area, notify_assignment, check_presence, area_row"
+backend: app,backend/app/simulator.py,python,278,GPS simulator: realistic synthetic collector days for tests and demos.,"SimPoint, SimFix, SimSubmission, SimVisit, SimDay, simulate, push_day, main"
+backend: migrations,backend/alembic/versions/0001_initial_schema.py,python,477,initial schema,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0002_forms_shifts_submissions.py,python,251,forms shifts submissions,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0003_tracking_stops_summaries.py,python,200,tracking stops summaries,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0004_routes_planned.py,python,70,routes planned,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0005_flags_followup_messages_backchecks.py,python,243,flags followup messages backchecks,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0006_heartbeats_notifications_relay_key.py,python,94,heartbeats notifications relay key,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0007_device_wipe_and_read_path_indexes.py,python,66,device wipe and read path indexes,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0008_integration_states.py,python,50,integration states,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0009_work_areas.py,python,64,work areas,"upgrade, downgrade"
+backend: migrations,backend/alembic/versions/0010_kpis_api_tokens.py,python,72,custom KPIs and API tokens,"upgrade, downgrade"
+tools,tools/handover/generate.py,python,551,Generate the handover reference files from the code itself (not from prose).,"write_csv, api, api_reference, column_comments, database, dependencies, configuration, components"
+tools,tools/handover/screenshots.py,python,243,Capture the web dashboard and API documentation screenshots used in docs/handover.,"shot, login, go, main"
+web,apps/web/src/App.tsx,typescript,76,,App
+web: components,apps/web/src/components/Filters.tsx,typescript,31,,"TeamSelect, DateRange"
+web: components,apps/web/src/components/MapView.tsx,typescript,79,"MapLibre map. Uses the server's self-hosted FCT basemap when it has been prepared,","labelFont, MapView, fitTo, setData, EMPTY"
+web: components,apps/web/src/components/Table.tsx,typescript,89,Sortable table (TanStack Table). Click a header to sort; click a row if onRowClick is set.,"DataTable, BarCell"
+web: components,apps/web/src/components/charts.tsx,typescript,111,Small hand-built SVG charts (no charting library: keeps the bundle light for slow,"StatTile, ColumnDatum, ColumnChart"
+web: lib,apps/web/src/lib/api.ts,typescript,171,API client. Tokens live in sessionStorage (cleared when the tab closes — the,"User, ApiError, currentUser, onAuthChange, login, logout, get, post, put, patch, del, upload, errorMessage, download, withQuery"
+web: lib,apps/web/src/lib/format.ts,typescript,43,,"duration, km, time, ago, isoDay, addDays, STATUS_TEXT"
+web: lib,apps/web/src/lib/hooks.ts,typescript,35,,"useData, useRoster"
+web: lib,apps/web/src/lib/types.ts,typescript,167,,"LiveStatus, LiveCollector, TeamLive, Team, Stop, DaySummary, CollectorDay, CollectorStats, DailyRow, TeamOverview, Coverage, FlagAction, Flag, Area"
+web,apps/web/src/main.tsx,typescript,10,,
+web: pages,apps/web/src/pages/Assign.tsx,typescript,705,Assignments: give visit points to collectors and set each collector's work area.,"inRing, AssignPage"
+web: pages,apps/web/src/pages/Audit.tsx,typescript,82,"Audit log: sign-ins, who viewed or exported tracking data, blocked phones, changes.",AuditPage
+web: pages,apps/web/src/pages/Coverage.tsx,typescript,149,"Coverage: visited vs not-visited points by area (map + table), and supervision coverage.",CoveragePage
+web: pages,apps/web/src/pages/Data.tsx,typescript,614,"Form data: analyse a form's submissions, browse and download them, track custom KPIs,","Cond, DataPage, Conditions"
+web: pages,apps/web/src/pages/Devices.tsx,typescript,163,"Phones: block a lost or stolen phone (and erase it remotely), crashes, battery and data.",DevicesPage
+web: pages,apps/web/src/pages/Exports.tsx,typescript,89,Exports for M&E. Each download is recorded in the audit log.,ExportsPage
+web: pages,apps/web/src/pages/Flags.tsx,typescript,204,"Flags inbox with filters, and a side drawer with the evidence, history and actions.",FlagsPage
+web: pages,apps/web/src/pages/Integrations.tsx,typescript,176,"Integrations (admins): Elasticsearch, DHIS2 and DIGIT HCM connectors — status, run now,",IntegrationsPage
+web: pages,apps/web/src/pages/Live.tsx,typescript,193,"Live map: each collector's last position by status, their points, area boundaries.","STATUS_VAR, StatusChip, LivePage, escapeHtml"
+web: pages,apps/web/src/pages/Login.tsx,typescript,33,,LoginPage
+web: pages,apps/web/src/pages/Privacy.tsx,typescript,24,The privacy notice the collectors accept (so supervisors know what they promised).,PrivacyPage
+web: pages,apps/web/src/pages/Replay.tsx,typescript,281,Route replay: a collector's day on a timeline. The actual track draws up to the play,ReplayPage
+web: pages,apps/web/src/pages/Team.tsx,typescript,78,"Team overview: how collectors compare over a period, and the daily trend.",TeamPage
+web: admin pages,apps/web/src/pages/admin/Admin.tsx,typescript,42,"Admin section (admins and managers): set up projects, people, teams, forms and places.",AdminPage
+web: admin pages,apps/web/src/pages/admin/Forms.tsx,typescript,258,"Forms: upload an XLSForm, check it and preview the questions before publishing,","FormsTab, FormPreview"
+web: admin pages,apps/web/src/pages/admin/Places.tsx,typescript,223,Areas & visit points: the geography (state → LGA → ward → settlement) and the points,PlacesTab
+web: admin pages,apps/web/src/pages/admin/Projects.tsx,typescript,338,"Projects (campaigns): create, edit details, and tune the settings the phones and","FLAG_TITLES, humanize, diffConfig, ProjectsTab"
+web: admin pages,apps/web/src/pages/admin/Teams.tsx,typescript,176,"Teams: create, rename, set area, and choose the supervisor(s) and collectors.",TeamsTab
+web: admin pages,apps/web/src/pages/admin/Users.tsx,typescript,244,"Users: list, create (optionally straight into a team), edit, disable, reset password.",UsersTab
+web: admin pages,apps/web/src/pages/admin/common.tsx,typescript,202,"Shared pieces for the Admin screens: types, loaders, area picker, side panel.","Role, AdminUser, Area, TeamMember, AdminTeam, Campaign, ImportReport, ROLE_TEXT, LANGUAGES, LEVEL_TEXT, useAreas, useCampaigns, areaTree, areaLabel, AreaSelect, AreaChecklist, Panel, newPassword, ReportView"
+mobile: screens,apps/mobile/src/app/_layout.tsx,typescript,93,,"ErrorBoundary, RootLayout"
+mobile: screens,apps/mobile/src/app/day.tsx,typescript,52,,MyDay
+mobile: screens,apps/mobile/src/app/form/[versionId].tsx,typescript,204,"Fill a form. Answers autosave as a draft on every change, so nothing is lost if the",FormScreen
+mobile: screens,apps/mobile/src/app/index.tsx,typescript,199,,Home
+mobile: screens,apps/mobile/src/app/messages.tsx,typescript,120,"Inbox: questions from the supervisor about flagged work, and messages both ways. Works offline.",Messages
+mobile: screens,apps/mobile/src/app/point/[id].tsx,typescript,168,,PointDetail
+mobile: screens,apps/mobile/src/app/points.tsx,typescript,131,,Points
+mobile: screens,apps/mobile/src/app/privacy.tsx,typescript,3,,
+mobile: screens,apps/mobile/src/app/relay/scan.tsx,typescript,115,Supervisor: receive a collector's sealed work by scanning the codes on their screen.,ScanFromCollector
+mobile: screens,apps/mobile/src/app/relay/send.tsx,typescript,102,Collector: hand unsynced work to the supervisor's phone when there's no network.,SendToSupervisor
+mobile: screens,apps/mobile/src/app/settings.tsx,typescript,101,,Settings
+mobile: screens,apps/mobile/src/app/team/[id].tsx,typescript,127,"One collector: where they are, how their day is going, and everything a supervisor can do.",CollectorDetail
+mobile: screens,apps/mobile/src/app/team/area/[id].tsx,typescript,143,Supervisor: draw a collector's work area by tapping its corners on the map.,DrawArea
+mobile: screens,apps/mobile/src/app/team/assign/[id].tsx,typescript,117,Supervisor: pick points (free or held by a team-mate) and give them to this collector.,AssignPoints
+mobile: screens,apps/mobile/src/app/team/flag/[id].tsx,typescript,138,One flag: what was detected and the follow-up actions (each is recorded on the flag).,FlagDetail
+mobile: screens,apps/mobile/src/app/team/flags.tsx,typescript,53,"Flags inbox for the supervisor's teams, high severity first.",FlagsInbox
+mobile: screens,apps/mobile/src/app/team/go/[id].tsx,typescript,62,Walk to a collector: route from my position to their last known position.,GoToCollector
+mobile: screens,apps/mobile/src/app/team/index.tsx,typescript,149,"Supervisor mode home: the team at a glance, refreshed every minute while open.",TeamHome
+mobile: screens,apps/mobile/src/app/team/map.tsx,typescript,71,Live map of the team. Positions refresh every 30 s while the screen is open.,LiveMap
+mobile: screens,apps/mobile/src/app/team/reassign/[id].tsx,typescript,93,Move a collector's unstarted points to someone else in the same team.,Reassign
+mobile: screens,apps/mobile/src/app/team/replay/[id].tsx,typescript,151,"Replay a collector's day: the track drawn on the map, stops numbered with their dwell",Replay
+mobile: components,apps/mobile/src/components/AuthScreens.tsx,typescript,139,,"LoginScreen, SetPinScreen, UnlockScreen"
+mobile: components,apps/mobile/src/components/PointsMap.tsx,typescript,115,Map of assigned points with an optional route line.,"useMapStyle, AreaLayers, PointsMap"
+mobile: components,apps/mobile/src/components/PrivacyNotice.tsx,typescript,86,"The privacy notice: a gate at first sign-in, and a page under Settings.","PrivacyGate, PrivacyPage"
+mobile: components,apps/mobile/src/components/QrCode.tsx,typescript,24,A QR code drawn as a single SVG path (fast enough to animate on low-end phones).,QrCode
+mobile: components,apps/mobile/src/components/Question.tsx,typescript,223,Input widgets for each XLSForm question type.,Question
+mobile: components,apps/mobile/src/components/TeamMap.tsx,typescript,93,"Map for supervisor screens: collectors as labelled dots coloured by status, plus an","STATUS_COLOR, MapStop, TeamMap"
+mobile: components,apps/mobile/src/components/ui.tsx,typescript,94,"Large, high-contrast building blocks for use outdoors on small phones.","colors, Button, Card, Label, Muted, H1, Input, Chip, ErrorText, styles"
+mobile: lib,apps/mobile/src/lib/api.ts,typescript,182,HTTP client for the RAGOH API with automatic token refresh.,"apiUrl, setApiUrl, SessionExpiredError, countBytes, flushUsage, usageTotals, api, apiResponse, LoginResult, login, logoutRemote"
+mobile: lib,apps/mobile/src/lib/areaGeo.ts,typescript,79,"Pure geometry for work areas (no device APIs, so it is unit-tested).","polygonsOf, insideArea, distanceToEdgeM, areasFor, AreaState, evaluate, areaCenter"
+mobile: lib,apps/mobile/src/lib/consent.ts,typescript,77,Privacy notice (Nigeria Data Protection Act 2023). Shown at first sign-in and again,"Notice, currentNotice, refreshNotice, hasConsented, acceptedVersion, recordConsent, sendPendingConsent"
+mobile: lib,apps/mobile/src/lib/crash.ts,typescript,40,Crash reporting without a third-party service: JavaScript errors are written to the,"recordError, installCrashHandler"
+mobile: lib,apps/mobile/src/lib/db.ts,typescript,85,Encrypted local database (SQLCipher). Everything the collector does is written here,"getDb, getMeta, setMeta, clearUserData"
+mobile: lib,apps/mobile/src/lib/geo.ts,typescript,27,Great-circle distance in metres.,"haversineM, formatDistance, bearingDeg, compassPoint"
+mobile: lib,apps/mobile/src/lib/i18n.ts,typescript,70,"Translations. The English text is the key (""gettext style""): screens read naturally,","LANGUAGES, Lang, setLanguage, language, translate, t, useT, coverage"
+mobile: lib,apps/mobile/src/lib/live.ts,typescript,180,Staying in touch with the supervisor in real time:,"heartbeat, ensureRelayKey, relayKey, pushConfigured, registerPush, localNotify, openFromNotification, listenForTaps"
+mobile: lib,apps/mobile/src/lib/location.ts,typescript,35,,"ensureLocationPermission, currentLocation"
+mobile: lib,apps/mobile/src/lib/offlineMap.ts,typescript,75,Map style and offline map download.,"mapStyleUrl, areaBounds, PackInfo, currentPack, deletePack, downloadArea"
+mobile: lib,apps/mobile/src/lib/repo.ts,typescript,379,"Reads and writes of the app's local data, plus the SQLite implementation of SyncStore.","newId, listAssignments, getAssignment, listForms, getForm, listCampaigns, setAssignmentStatus, activeShift, startShift, endShift, Draft, saveDraft, findDraft, deleteDraft, finishSubmission, LogEntry, submissionLog, outboxCounts, pruneOutbox, inbox, queueMessage, queueFlagReply, unreadCount, sqliteSyncStore, relayableItems, ReceivedRelay, queueRelay, receivedRelays"
+mobile: lib,apps/mobile/src/lib/routing.ts,typescript,141,Route suggestions for the collector.,"PlanSource, PlanStop, DayPlan, WalkRoute, openAssignments, planDay, savedPlan, planIsStale, routeTo, formatDuration"
+mobile: lib,apps/mobile/src/lib/secure.ts,typescript,101,Small wrapper over the Android Keystore-backed secure store.,"databaseKey, deviceId, tokens, cachedUser, pin"
+mobile: lib,apps/mobile/src/lib/session.tsx,typescript,203,"App-wide session: who is signed in, PIN lock, and sync status.","Phase, SessionProvider, useSession"
+mobile: lib,apps/mobile/src/lib/sync.ts,typescript,100,,"syncNow, onSync, friendlySyncError"
+mobile: lib,apps/mobile/src/lib/team.ts,typescript,324,Supervisor-mode data. Everything is fetched from the server when online and cached,"LiveStatus, LiveCollector, TeamSummary, TeamLive, FlagAction, Flag, Cached, STATUS_TEXT, statusTone, teamLive, openFlags, getFlag, FlagActionName, actOnFlag, DayStop, CollectorDay, collectorDay, TeamAssignment, teamAssignments, reassign, Route, routeBetween, TeamMember, roster, asOf, ago, PointRow, teamPoints, AssignResult, assignPoints, saveWorkArea"
+mobile: lib,apps/mobile/src/lib/tracking.ts,typescript,321,Background location tracking — ONLY while a shift is active.,"LOCATION_TASK, addDeviceEvent, StartResult, startTracking, stopTracking, ensureTracking, trackingStats, openBatterySettings, beginShift, finishShift"
+mobile: lib,apps/mobile/src/lib/types.ts,typescript,132,,"Role, User, AssignmentStatus, VisitPoint, Assignment, InboxMessage, FlagToExplain, Contact, FormInfo, Campaign, WorkArea, Snapshot, Location, Shift, STATUS_LABEL, DONE_STATUSES"
+mobile: lib,apps/mobile/src/lib/wipe.ts,typescript,55,Remote erase of a lost or stolen phone. When a supervisor blocks this phone with,"eraseEverything, checkRemoteWipe"
+mobile: lib,apps/mobile/src/lib/workArea.ts,typescript,83,"Work-area alerts on the collector's phone. Runs inside the background location task,","allWorkAreas, myWorkAreas, workAreaStatus, checkWorkArea"
+shared: form engine,packages/form-engine/src/engine.ts,typescript,330,"Form state: which questions are visible, calculated values, validation.","NodeState, FormState, ComputeOptions, computeForm, getAnswer, setAnswer, addRepeat, removeRepeat, validateNode, validateForm, finalizeAnswers, interpolate, choicesFor"
+shared: form engine,packages/form-engine/src/expr.ts,typescript,310,Small evaluator for the XLSForm/XPath expression subset RAGOH supports:,"Value, EvalContext, ExprError, compile, toNumber, toStr, toBool, evaluate, references"
+shared: form engine,packages/form-engine/src/index.ts,typescript,16,,
+shared: form engine,packages/form-engine/src/types.ts,typescript,73,"RAGOH form schema, produced on the server from XLSForm (backend/app/services/forms.py).","FieldType, Choice, Field, FormSchema, GeoValue, Scalar, AnswerValue, RepeatInstance, Answers"
+shared: form engine,packages/form-engine/test/engine.test.ts,typescript,128,,
+shared: form engine,packages/form-engine/test/expr.test.ts,typescript,76,,
+shared: routing,packages/routing/src/index.ts,typescript,106,Offline route ordering for the phone: nearest neighbour + 2-opt on straight-line,"LatLon, PlannedStop, Plan, haversineM, orderPoints, planOffline"
+shared: routing,packages/routing/test/routing.test.ts,typescript,33,,
+shared: sync core,packages/sync-core/src/index.ts,typescript,345,"Offline-first sync engine, independent of React Native so it can be unit-tested.","OutboxKind, OutboxItem, MediaItem, Rejection, PushBody, PushResult, SnapshotAssignment, Snapshot, SyncStore, HttpError, Transport, SyncReport, SyncOptions, MAX_RELAYS_PER_PUSH, buildPushBody, overlayPendingStatuses, SyncEngine, MemoryStore"
+shared: sync core,packages/sync-core/src/relay.ts,typescript,172,Device-to-device relay: a collector with no network hands their unsynced records to a,"FRAME_PREFIX, DEFAULT_CHUNK, RELAY_KINDS, RelayEnvelope, toBase64, fromBase64, uuidBytes, relayBody, sealRelay, openRelay, toFrames, FrameProgress, FrameCollector"
+shared: sync core,packages/sync-core/test/relay.test.ts,typescript,126,,
+shared: sync core,packages/sync-core/test/sync.test.ts,typescript,237,,
+mobile,apps/mobile/scripts/i18n-extract.mjs,typescript,29,,
+infrastructure,infra/terraform/envs/staging/main.tf,tf,273,RAGOH staging — pilot mode (docs/ARCHITECTURE.md §3.3),
+infrastructure,infra/terraform/envs/staging/outputs.tf,tf,41,,
+infrastructure,infra/terraform/envs/staging/variables.tf,tf,29,,
+infrastructure,infra/bootstrap/github-oidc-role.yaml,yaml,146,"Only this repo: main branch, version tags, PRs (for terraform plan) and deploy environments.",
+infrastructure,infra/terraform/envs/staging/user-data.sh,sh,24,First-boot setup for the RAGOH staging server (Amazon Linux 2023).,
+deployment,deploy/staging/Caddyfile,Caddyfile,43,"Automatic HTTPS (Let's Encrypt) for the staging hostname, e.g. 13-48-10-20.sslip.io",
+deployment,deploy/staging/deploy.sh,sh,94,Runs ON the staging server (via AWS Systems Manager) to roll out a new API image.,
+deployment,deploy/staging/docker-compose.yml,yml,101,"Staging (pilot mode) stack, run on the single EC2 server by deploy.sh.",
+deployment,deploy/staging/vroom-config.yml,yml,22,VROOM settings (mounted into the vroom container). Routing requests go to OSRM.,
+CI/CD,.github/workflows/ci.yml,yml,101,,
+CI/CD,.github/workflows/deploy.yml,yml,153,"The page the server sends must be this build's, and its script must load.",
+CI/CD,.github/workflows/mobile.yml,yml,163,"Type-checks and tests the TypeScript packages and app, then builds an installable",
+CI/CD,.github/workflows/routing-data.yml,yml,114,Builds the FCT walking-route network (OSRM) and offline map (vector tiles + fonts +,
+backend: build,backend/Dockerfile,Dockerfile,37,RAGOH API image,
+backend: build,backend/docker-entrypoint.sh,sh,15,"Apply migrations and idempotent seed data, then start the given command.",
+root,docker-compose.yml,yml,48,Local / cloud-session development stack.,

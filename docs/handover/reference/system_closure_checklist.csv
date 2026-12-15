@@ -1,0 +1,20 @@
+#,task,how (commands / where),owner,status (to fill),evidence / notes
+1,All source code backed up,"git clone --mirror + git bundle create (Doc 14 §2.4); verify with git bundle verify; keep 2 copies",owner,,"Repository is public on GitHub; consider making it private"
+2,Complete documentation generated,"docs/handover (this set) merged to main; optional PDF/DOCX per ARCHIVE_BUILD_PLAN.md",owner,,
+3,Database schema and required data archived,"database/backup.sh or pg_dump -Fc (Doc 14 §2.1); keep schema.sql too; staging holds demo/test data only (owner, 15 Dec 2026)",owner,,"Record row counts and SHA-256"
+4,Application uploads and media archived,"tar /opt/ragoh/data/media (Doc 14 §2.2) — NOT in the nightly backup",owner,,
+5,Environment variables documented securely,"Export SSM /ragoh/staging/* to an encrypted file (Doc 14 §2.3); names listed in reference/configuration.csv",owner,,
+6,API specifications saved,"reference/openapi.yaml, api_reference.md, api_inventory.csv in the repo",done in this PR,,
+7,Third-party integrations documented,"Doc 11; check Integrations page for live settings and note which connectors were enabled",owner,,
+8,Server configuration preserved,"deploy/staging/*, infra/* in git; config-templates/; optional copy of /opt/ragoh/docker-compose.yml and /etc/cron.d/ragoh-* from the server",owner,,
+9,Deployment scripts archived,"In git (.github/workflows, deploy/, infra/)",done,,
+10,Credentials and ownership preserved,"AWS root + IAM admin access, GitHub account, Expo/Firebase accounts, APK keystore file + password + alias, encrypted SSM export — in a password manager",owner,,"GitHub secrets cannot be read back: keep the originals"
+11,Domain and DNS documented,"No owned domain; hostname is <elastic-ip>.sslip.io (51-21-118-177.sslip.io)",done,,
+12,SSL certificates and renewal documented,"Let's Encrypt via Caddy, automatic; nothing to keep",done,,
+13,External subscriptions and billing identified,"reference/infrastructure_cost_inventory.csv; confirm with AWS Billing → Cost Explorer and the Budgets page",owner,,
+14,Backup integrity verified,"pg_restore --list on the dump; restore into a scratch PostGIS (Doc 07 §9) and compare row counts; tar -tzf on media",owner,,
+15,Restoration instructions tested where feasible,"Restore the dump locally with docker postgis/postgis:16-3.4 and run the API against it (Doc 09 §3)",owner,,
+16,Last APK kept,"Download ragoh-test.apk from the android-test release into the archive",owner,,
+17,Decide closure option,"Doc 15 §3 — A, B or C; get explicit approval",owner,,
+18,Execute closure (only after approval),"Doc 15 §4 steps",owner,,
+19,Post-closure check,"AWS Billing after 2–3 days shows only expected items; GitHub repo and archive copies accessible",owner,,
